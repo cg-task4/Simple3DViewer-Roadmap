@@ -205,7 +205,7 @@
   }
   .player-side__ctrls {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
   }
   .player-btn {
@@ -283,10 +283,10 @@
 <aside class="player-side" id="player-side">
   <div class="player-side__top">
     <span>AUDIO // ONDA ANDAR</span>
-    <span id="pl-badge">6 TRACKS</span>
+    <span id="pl-badge">SHUFFLE ON</span>
   </div>
   <div class="player-side__now">
-    <div class="player-side__title" id="pl-title">herons</div>
+    <div class="player-side__title" id="pl-title">...</div>
     <div class="player-side__artist" id="pl-artist">ONDA ANDAR</div>
     <div class="player-side__time">
       <span id="pl-cur">0:00</span>
@@ -297,15 +297,13 @@
   <div class="player-side__ctrls">
     <button class="player-btn" id="pl-prev" type="button" title="Предыдущий">⏮</button>
     <button class="player-btn" id="pl-play" type="button" title="Играть / Пауза">▶</button>
-    <button class="player-btn" id="pl-next" type="button" title="Следующий">⏭</button>
-    <button class="player-btn" id="pl-shuf" type="button" title="Случайный порядок">🔀</button>
+    <button class="player-btn" id="pl-next" type="button" title="Следующий (случайный)">⏭</button>
   </div>
   <div class="player-side__vol">
     <span>🔊</span>
     <input id="pl-vol" type="range" min="0" max="1" step="0.02" value="0.65" />
   </div>
-  <ul class="player-side__list" id="pl-list"></ul>
-  <audio id="bg-audio" preload="metadata"></audio>
+  <audio id="bg-audio" preload="auto" autoplay></audio>
 </aside>
 
 <div class="wrap">
@@ -716,11 +714,10 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
   const playBtn = document.getElementById("pl-play");
   const prevBtn = document.getElementById("pl-prev");
   const nextBtn = document.getElementById("pl-next");
-  const shufBtn = document.getElementById("pl-shuf");
-  const listEl = document.getElementById("pl-list");
 
-  let idx = 0;
-  let shuffle = false;
+  let idx = Math.floor(Math.random() * TRACKS.length);
+  const history = [];
+  let userPaused = false;
 
   function fmt(sec) {
     if (!isFinite(sec) || sec < 0) return "0:00";
@@ -729,15 +726,25 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
-  function renderList() {
-    listEl.innerHTML = TRACKS.map((t, i) => `
-      <li class="player-side__item ${i === idx ? "playing" : ""}" data-idx="${i}">
-        <span>${i === idx ? "▶" : (i + 1) + "."} ${esc(t.title)}</span>
-      </li>
-    `).join("");
+  function tryPlay() {
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        const unlock = () => {
+          ["pointerdown", "mousedown", "touchstart", "keydown", "click"].forEach(ev =>
+            window.removeEventListener(ev, unlock, true)
+          );
+          if (!userPaused && audio.paused) audio.play().catch(() => {});
+        };
+        ["pointerdown", "mousedown", "touchstart", "keydown", "click"].forEach(ev =>
+          window.addEventListener(ev, unlock, true)
+        );
+      });
+    }
   }
 
-  function loadTrack(i, autoplay) {
+  function loadTrack(i, autoplay, pushHistory = false) {
+    if (pushHistory) history.push(idx);
     idx = (i + TRACKS.length) % TRACKS.length;
     const t = TRACKS[idx];
     audio.src = t.src;
@@ -746,35 +753,36 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
     seekEl.value = 0;
     curEl.textContent = "0:00";
     durEl.textContent = "0:00";
-    renderList();
-    if (autoplay) {
-      audio.play().catch(() => {});
-    }
+    if (autoplay) tryPlay();
   }
 
-  function nextTrack() {
-    if (shuffle && TRACKS.length > 1) {
-      let r = idx;
+  function nextRandomTrack() {
+    userPaused = false;
+    let r = idx;
+    if (TRACKS.length > 1) {
       while (r === idx) r = Math.floor(Math.random() * TRACKS.length);
-      loadTrack(r, true);
-    } else {
-      loadTrack(idx + 1, true);
     }
+    loadTrack(r, true, true);
   }
 
   audio.volume = Number(volEl.value);
-  loadTrack(0, false);
+  loadTrack(idx, true, false);
 
   playBtn.addEventListener("click", () => {
-    if (audio.paused) audio.play().catch(() => {});
-    else audio.pause();
+    if (audio.paused) {
+      userPaused = false;
+      audio.play().catch(() => {});
+    } else {
+      userPaused = true;
+      audio.pause();
+    }
   });
-  prevBtn.addEventListener("click", () => loadTrack(idx - 1, true));
-  nextBtn.addEventListener("click", nextTrack);
-  shufBtn.addEventListener("click", () => {
-    shuffle = !shuffle;
-    shufBtn.classList.toggle("active", shuffle);
+  prevBtn.addEventListener("click", () => {
+    userPaused = false;
+    if (history.length > 0) loadTrack(history.pop(), true, false);
+    else nextRandomTrack();
   });
+  nextBtn.addEventListener("click", nextRandomTrack);
   volEl.addEventListener("input", () => {
     audio.volume = Number(volEl.value);
   });
@@ -782,11 +790,6 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
     if (isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
     }
-  });
-  listEl.addEventListener("click", e => {
-    const li = e.target.closest(".player-side__item");
-    if (!li) return;
-    loadTrack(Number(li.dataset.idx), true);
   });
 
   audio.addEventListener("play", () => { playBtn.textContent = "⏸"; });
@@ -798,7 +801,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
       seekEl.value = (audio.currentTime / audio.duration) * 100;
     }
   });
-  audio.addEventListener("ended", nextTrack);
+  audio.addEventListener("ended", nextRandomTrack);
 })();
 </script>
 </body>
