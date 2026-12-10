@@ -288,8 +288,8 @@
   }
   .glitch-pop {
     position: fixed;
-    left: 296px;
-    top: 152px;
+    left: 8px;
+    top: 454px;
     width: 266px;
     z-index: 65;
     border: var(--border) solid var(--c-pink);
@@ -300,7 +300,7 @@
     display: flex;
     flex-direction: column;
     gap: 9px;
-    transform: rotate(-2.4deg);
+    transform: rotate(-1.8deg);
   }
   .glitch-pop.dragging { opacity: 0.92; z-index: 9999; transform: rotate(0deg); }
   .glitch-pop__top {
@@ -1133,7 +1133,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
   });
 
   try {
-    const saved = JSON.parse(localStorage.getItem("s3dv_glitch_pos") || "null");
+    const saved = JSON.parse(localStorage.getItem("s3dv_glitch_pos_v2") || "null");
     if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
       const maxX = Math.max(8, window.innerWidth - 274);
       const maxY = Math.max(8, window.innerHeight - 120);
@@ -1165,7 +1165,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
     drag = null;
     pop.classList.remove("dragging");
     try {
-      localStorage.setItem("s3dv_glitch_pos", JSON.stringify({
+      localStorage.setItem("s3dv_glitch_pos_v2", JSON.stringify({
         x: parseFloat(pop.style.left),
         y: parseFloat(pop.style.top),
       }));
