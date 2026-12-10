@@ -342,12 +342,12 @@
 
 <div class="ticker"><div class="ticker__track" id="ticker-top"></div></div>
 
-<button class="player-launcher" id="pl-toggle" type="button">🎧 ПЛЕЕР</button>
+<button class="player-launcher" id="pl-toggle" type="button">🥚 ПАСХАЛКИ</button>
 
 <aside class="player-side" id="player-side">
-  <div class="player-side__top" id="pl-drag" title="Потяни, чтобы переместить плеер">
+  <div class="player-side__top" id="pl-drag" title="Потяни, чтобы переместить пасхалки">
     <span>⠿ AUDIO // ONDA ANDAR</span>
-    <button class="ad-side__close" id="pl-hide" type="button" title="Свернуть плеер">✕</button>
+    <button class="ad-side__close" id="pl-hide" type="button" title="Свернуть">✕</button>
   </div>
   <canvas id="pl-viz" width="232" height="92"></canvas>
   <div class="player-side__now">
@@ -1032,11 +1032,11 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
   const hideBtn = document.getElementById("pl-hide");
   toggleBtn.addEventListener("click", () => {
     const isOpen = playerBox.classList.toggle("open");
-    toggleBtn.textContent = isOpen ? "🎧 ПЛЕЕР (ВКЛ)" : "🎧 ПЛЕЕР";
+    toggleBtn.textContent = isOpen ? "🥚 ПАСХАЛКИ (ВКЛ)" : "🥚 ПАСХАЛКИ";
   });
   hideBtn.addEventListener("click", () => {
     playerBox.classList.remove("open");
-    toggleBtn.textContent = "🎧 ПЛЕЕР";
+    toggleBtn.textContent = "🥚 ПАСХАЛКИ";
   });
 
   audio.volume = Number(volEl.value);
