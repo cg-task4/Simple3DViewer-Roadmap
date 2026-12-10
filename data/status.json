@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-10 15:23:59",
+  "updated_at": "2026-12-10 15:31:49",
   "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
   "lock_live": false,
   "lock_owner": "",
-  "dev_head": "1cc9f02",
+  "dev_head": "194be8e",
   "main_head": "c978bcc",
   "tests_summary": "98/98 зелёные",
   "progress_pct": 70,
@@ -29,7 +29,7 @@
     {
       "icon": "🎨",
       "name": "ui_designer",
-      "status": "done",
+      "status": "pending",
       "focus": "OBJ I/O, SceneDocument, IKEA-UI, деплой jpackage",
       "done_items": [
         "ObjReader (BOM, CRLF, -1, ошибки со строкой) и ObjWriter",
@@ -192,9 +192,30 @@
       "summary": "R3: Rasterizer.fillTriangle в com.cgvsu.render_engine без javafx и vecmath. Покрытие по центру пикселя (x+0.5, y+0.5), барицентрические веса по экранным x,y (работает для обоих направлений обхода), z интерполируется линейно по экрану, пиксель пишется только при z < depth с обновлением глубины. Пиксели вне буфера пропускаются, вырожденный треугольник (нулевая площадь) ничего не рисует, клиппинга, текстур и света нет. Добавлено 6 тестов JUnit 5 (RasterizerTest): покрытие центра и пропуск дальнего угла, ближний перекрывает дальний при любом порядке заливки, дальний не затирает ближний, вырожденный треугольник не меняет буфер, треугольник вне буфера не бросает исключений, частично видимый треугольник заполняет только видимые пиксели. mvn test: 98/98 зелёные (92 прежних + 6 новых). Изменены только новые Rasterizer и RasterizerTest; Framebuffer, RenderSettings, Texture, Light не тронуты.",
       "branch": "feature/render-rasterizer-alpha",
       "commit": "edf8115d57781edc2ba99fd8289849148ac6d9de"
+    },
+    {
+      "id": 49,
+      "role": "ui_designer",
+      "phase": 3,
+      "status": "pending",
+      "summary": "Небольшая задача (ответвись от origin/dev 194be8e, например feature/ui-texture-loader):",
+      "branch": "",
+      "commit": ""
     }
   ],
   "recent_commits": [
+    {
+      "hash": "194be8e",
+      "author": "vladi",
+      "date": "2026-12-10",
+      "message": "Merge remote-tracking branch 'origin/feature/ui-styles-and-obj-tests' into dev"
+    },
+    {
+      "hash": "8dae801",
+      "author": "etoAleshenka",
+      "date": "2026-12-10",
+      "message": "Add minimalist floating UI CSS classes and ObjReader edge-case tests"
+    },
     {
       "hash": "1cc9f02",
       "author": "Ar1z0",
@@ -242,18 +263,6 @@
       "author": "Ar1z0",
       "date": "2026-12-10",
       "message": "add fan triangulation for model polygons and tests"
-    },
-    {
-      "hash": "6ffbf02",
-      "author": "vladi",
-      "date": "2026-12-09",
-      "message": "merge feature/math-vec24-mat3-tests into dev"
-    },
-    {
-      "hash": "60c2f59",
-      "author": "vladi",
-      "date": "2026-12-09",
-      "message": "add unit tests for Vector2f, Vector4f, and Matrix3f"
     }
   ],
   "acceptance": [
