@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple3DViewer — Дорожная карта и прогресс</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.14);
+      --yellow: #d29922;
+      --yellow-bg: rgba(210, 153, 34, 0.14);
+      --blue: #58a6ff;
+      --blue-bg: rgba(88, 166, 255, 0.14);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .top-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; }
+    .pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    .progress-wrap { margin-top: 8px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 0.92rem; margin-bottom: 6px; }
+    .progress-bar {
+      width: 100%; height: 12px; background: var(--surface-2);
+      border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #2ea043, #3fb950);
+      transition: width 0.4s ease;
+    }
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    .card h2 {
+      font-size: 1.05rem; margin-bottom: 10px; display: flex;
+      justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .b-done { color: var(--green); background: var(--green-bg); border-color: rgba(63,185,80,0.3); }
+    .b-prog { color: var(--blue); background: var(--blue-bg); border-color: rgba(88,166,255,0.3); }
+    .b-pend { color: var(--yellow); background: var(--yellow-bg); border-color: rgba(210,153,34,0.3); }
+    .b-err  { color: var(--red); background: var(--red-bg); border-color: rgba(248,81,73,0.3); }
+    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .list li { font-size: 0.88rem; color: var(--muted); padding-left: 2px; }
+    .list li strong { color: var(--text); }
+    .section-title { font-size: 1.15rem; font-weight: 700; margin: 24px 0 12px; }
+    .milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .ms {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.87rem;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .ms.done { border-color: rgba(63,185,80,0.35); }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      font-size: 0.86rem;
+    }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; background: var(--surface-2); padding: 1px 5px; border-radius: 5px;
+    }
+    .matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+    .m-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 0.82rem; display: flex; gap: 8px; align-items: flex-start;
+    }
+    footer { margin-top: 28px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="top-row">
+        <h1>🧊 Simple3DViewer — Дорожная карта</h1>
+        <div class="meta-pills" id="meta-pills">
+          <span class="pill">Загрузка…</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span id="progress-label">Готовность проекта</span>
+          <strong id="progress-pct">0%</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+    </header>
+
+    <div class="grid-3" id="roles-grid"></div>
+
+    <div class="section-title">📍 Этапы проекта (10 шагов)</div>
+    <div class="milestones" id="milestones-grid"></div>
+
+    <div class="section-title">📋 Очередь задач в Supabase</div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Роль</th><th>Фаза</th><th>Статус</th><th>Описание</th><th>Ветка / Коммит</th></tr>
+        </thead>
+        <tbody id="tasks-body"></tbody>
+      </table>
+    </div>
+
+    <div class="section-title">🌿 Последние коммиты в <code>dev</code></div>
+    <div class="card">
+      <ul class="list" id="commits-list"></ul>
+    </div>
+
+    <div class="section-title">🧪 Матрица приёмки (A1–A20)</div>
+    <div class="matrix" id="acceptance-grid"></div>
+
+    <footer id="footer-info">Обновляется оркестраторами через roadmap_sync.py</footer>
+  </div>
+
+  <script>
+    const STATUS_MAP = {
+      done: ["✅ готово", "b-done"],
+      in_progress: ["🔄 в работе", "b-prog"],
+      pending: ["⏳ ожидает", "b-pend"],
+      error: ["❌ отменена/ошибка", "b-err"],
+    };
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+      }[c]));
+    }
+
+    async function load() {
+      const res = await fetch("./data/status.json?t=" + Date.now());
+      const data = await res.json();
+
+      const lockTxt = data.lock_live ? `🔒 лок: ${esc(data.lock_owner)}` : "🔓 лок свободен";
+      document.getElementById("meta-pills").innerHTML = `
+        <span class="pill">${lockTxt}</span>
+        <span class="pill">🌿 dev @ <strong>${esc(data.dev_head)}</strong></span>
+        <span class="pill">🧪 Тесты: <strong>${esc(data.tests_summary)}</strong></span>
+        <span class="pill">🆔 ${esc((data.session_id || "").slice(0, 8))}…</span>
+      `;
+
+      document.getElementById("progress-pct").textContent = `${data.progress_pct}% (${data.done_count}/${data.total_milestones})`;
+      document.getElementById("progress-fill").style.width = `${data.progress_pct}%`;
+
+      const rolesGrid = document.getElementById("roles-grid");
+      rolesGrid.innerHTML = (data.roles || []).map(r => {
+        const [stLabel, cls] = STATUS_MAP[r.status] || ["• " + r.status, "b-pend"];
+        const doneLi = (r.done_items || []).map(x => `<li>✅ ${esc(x)}</li>`).join("");
+        const todoLi = (r.todo_items || []).map(x => `<li>⏳ ${esc(x)}</li>`).join("");
+        return `
+          <div class="card">
+            <h2><span>${esc(r.icon)} ${esc(r.name)}</span><span class="badge ${cls}">${stLabel}</span></h2>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">${esc(r.focus)}</p>
+            <ul class="list">${doneLi}${todoLi}</ul>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("milestones-grid").innerHTML = (data.milestones || []).map(m => `
+        <div class="ms ${m.done ? "done" : ""}">
+          <span>${m.done ? "✅" : "⏳"}</span>
+          <div><strong>${esc(m.name)}</strong><div style="font-size:0.78rem;color:var(--muted);">${esc(m.note || "")}</div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("tasks-body").innerHTML = (data.tasks || []).map(t => {
+        const [stLabel, cls] = STATUS_MAP[t.status] || [t.status, "b-pend"];
+        const ref = t.branch ? `<code>${esc(t.branch)}</code> ${t.commit ? `(${esc(t.commit.slice(0,7))})` : ""}` : "—";
+        return `
+          <tr>
+            <td>#${t.id}</td>
+            <td><code>${esc(t.role)}</code></td>
+            <td>${t.phase}</td>
+            <td><span class="badge ${cls}">${stLabel}</span></td>
+            <td>${esc(t.summary)}</td>
+            <td>${ref}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("commits-list").innerHTML = (data.recent_commits || []).map(c =>
+        `<li><code>${esc(c.hash)}</code> — <strong>${esc(c.message)}</strong> <span style="color:var(--muted)">(${esc(c.author)}, ${esc(c.date)})</span></li>`
+      ).join("");
+
+      document.getElementById("acceptance-grid").innerHTML = (data.acceptance || []).map(a => `
+        <div class="m-item">
+          <span>${a.done ? "✅" : "⬜"}</span>
+          <div><strong>${esc(a.id)}: ${esc(a.title)}</strong><div style="color:var(--muted);font-size:0.78rem;">${esc(a.desc)}</div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("footer-info").textContent =
+        `Обновлено: ${data.updated_at} | Источник: Supabase + origin/dev`;
+    }
+
+    load().catch(err => {
+      document.getElementById("meta-pills").innerHTML = `<span class="pill">Ошибка загрузки status.json: ${esc(err)}</span>`;
+    });
+  </script>
+</body>
+</html>

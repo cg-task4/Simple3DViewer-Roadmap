@@ -1,0 +1,370 @@
+{
+  "updated_at": "2026-12-10 07:04:03",
+  "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
+  "lock_live": false,
+  "lock_owner": "",
+  "dev_head": "d095ecb",
+  "main_head": "c978bcc",
+  "tests_summary": "82/82 зелёные",
+  "progress_pct": 60,
+  "done_count": 6,
+  "total_milestones": 10,
+  "roles": [
+    {
+      "icon": "🧮",
+      "name": "math_dev",
+      "status": "done",
+      "focus": "Математика, векторы-столбцы, Camera, трансформации",
+      "done_items": [
+        "com.cgvsu.math (Vector2f/3f/4f, Matrix3f/4f, Transform3f)",
+        "GraphicConveyor без vecmath",
+        "com.cgvsu.scene.Camera (orbit/zoom/pan/focus)",
+        "ObjWriter applyTransform + 69+ unit-тестов"
+      ],
+      "todo_items": [
+        "Удалить module-info.java, vecmath из pom.xml и старую Camera (после renderer_dev)",
+        "Сверить живые контролы камеры и трансформаций в GUI"
+      ]
+    },
+    {
+      "icon": "🎨",
+      "name": "ui_designer",
+      "status": "pending",
+      "focus": "OBJ I/O, SceneDocument, IKEA-UI, деплой jpackage",
+      "done_items": [
+        "ObjReader (BOM, CRLF, -1, ошибки со строкой) и ObjWriter",
+        "Model (Transform3f, revision) и SceneDocument (мультивыбор, удаление)",
+        "Базовый GuiController + gui.fxml + gui.css (Alert, темы)"
+      ],
+      "todo_items": [
+        "#28: стили gui.css под IKEA-минимализм + тесты ObjReader",
+        "Перевёрстка под IKEA-UI (#19): док справа, pop-out карточки, загрузка текстуры, удаление вершин/полигонов",
+        "Портативная сборка jpackage вне IDE"
+      ]
+    },
+    {
+      "icon": "🖥",
+      "name": "renderer_dev",
+      "status": "pending",
+      "focus": "Триангуляция, нормали, Framebuffer, Z-буфер, текстура, свет",
+      "done_items": [
+        "Triangle, TriangleMesh, Triangulator (fan) + 13 тестов"
+      ],
+      "todo_items": [
+        "Normals (area-weighted, normalMatrix) + MeshCache + ear clipping",
+        "Framebuffer, Rasterizer, ZBuffer, near-plane clipping (z+w>=0)",
+        "Текстуры (1/w UV), свет max(0, dot(n, l)), несколько камер, PerfMain"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "name": "math + GraphicConveyor",
+      "done": true,
+      "note": "Vector2f/3f/4f, Matrix3f/4f, Transform3f, столбцы"
+    },
+    {
+      "name": "scene.Camera",
+      "done": true,
+      "note": "orbit, zoom, pan, reset, focus, lookAt/perspective"
+    },
+    {
+      "name": "ObjReader + ObjWriter",
+      "done": true,
+      "note": "BOM, CRLF, -1 индексы, applyTransform"
+    },
+    {
+      "name": "Model + SceneDocument",
+      "done": true,
+      "note": "мультимодели, выбор, удаление вершин/полигонов"
+    },
+    {
+      "name": "GuiController + FXML/CSS",
+      "done": true,
+      "note": "базовый UI, темы; впереди перевёрстка в IKEA-стиль"
+    },
+    {
+      "name": "geometry (триангуляция/нормали)",
+      "done": true,
+      "note": "Triangulator готов; ждём Normals + MeshCache + ear clipping"
+    },
+    {
+      "name": "render_engine (Framebuffer, Z-буфер)",
+      "done": false,
+      "note": "программный растеризатор, near-plane clip"
+    },
+    {
+      "name": "Текстуры + освещение",
+      "done": false,
+      "note": "1/w UV, нормали, режимы отрисовки"
+    },
+    {
+      "name": "Сборка classpath + GUI↔Renderer",
+      "done": false,
+      "note": "удаление vecmath/module-info, IKEA-UI"
+    },
+    {
+      "name": "Релиз в main (jpackage + A1–A20)",
+      "done": false,
+      "note": "портативная сборка вне IDE и PR dev→main"
+    }
+  ],
+  "tasks": [
+    {
+      "id": 26,
+      "role": "renderer_dev",
+      "phase": 1,
+      "status": "error",
+      "summary": "Фаза 1 (ответвись от origin/dev, например feature/renderer-geometry):",
+      "branch": "",
+      "commit": ""
+    },
+    {
+      "id": 27,
+      "role": "math_dev",
+      "phase": 3,
+      "status": "done",
+      "summary": "Добавлены JUnit 5 тесты краевых случаев в Transform3fTest (комбинированный T*Rz*Ry*Rx*S и reset), CameraTest (focus(null) и getProjectionMatrix(0, 0)) и Matrix4fTest ((A*B)*v == A*(B*v) и transformPoint при w=1e-7). 57/57 тестов зелёные.",
+      "branch": "feature/math-edge-tests",
+      "commit": "75b55f68649a725df5b71778d9485a362e3f6fda"
+    },
+    {
+      "id": 28,
+      "role": "ui_designer",
+      "phase": 3,
+      "status": "pending",
+      "summary": "Небольшая задача (ветка от origin/dev, например feature/ui-styles-and-obj-tests):",
+      "branch": "",
+      "commit": ""
+    },
+    {
+      "id": 29,
+      "role": "math_dev",
+      "phase": 3,
+      "status": "done",
+      "summary": "Добавлены JUnit 5 тесты Vector2fTest, Vector4fTest и Matrix3fTest (включая деление на 0, нормализацию нуля, M*M^-1==I и обработку вырожденной матрицы). 69/69 тестов зелёные.",
+      "branch": "feature/math-vec24-mat3-tests",
+      "commit": "60c2f5943eadb281db299936eec87469ab4e28ad"
+    },
+    {
+      "id": 37,
+      "role": "renderer_dev",
+      "phase": 1,
+      "status": "done",
+      "summary": "????? com.cgvsu.geometry: Triangle (??????? v/t/n, -1 ??? ??????????), TriangleMesh (triangles + ?????? vertexNormals), Triangulator.triangulate(Model) ? ?????? fan: n-???????? ???? n-2 ???????????? ? ????????? ?????????; ?????????? ?? ??????? ??????? ? ?????????? CW-?????????; null ? ?????? ?????? ???? ?????? ?????????; ?????? ??? model.vertices ???? IllegalArgumentException ? ??????? ????????. 13 ????? ?????? JUnit 5, mvn test: 82/82 ???????. ???????? javafx.* ? javax.vecmath ???.",
+      "branch": "feature/renderer-triangulation-alpha",
+      "commit": "8e371da59a0c4e5c2fd84a428c15d184841e1324"
+    },
+    {
+      "id": 40,
+      "role": "renderer_dev",
+      "phase": 2,
+      "status": "error",
+      "summary": "ШАГ 0 — БЛОКЕР, выполнить ПЕРВЫМ (иначе Normals получатся инвертированными).",
+      "branch": "",
+      "commit": ""
+    },
+    {
+      "id": 46,
+      "role": "renderer_dev",
+      "phase": 1,
+      "status": "done",
+      "summary": "R1: Triangulator больше не разворачивает 3D-обход. Старая isClockwise() смотрела только знак доминантной компоненты нормали Ньюэлла и выворачивала грани с внешней нормалью -X/-Y/-Z (3 из 6 на кубе). Теперь порядок вершин из .obj сохраняется как есть, поля v/t/n не переставляются; проверка ориентации выполняется только в 2D-проекции на доминантную плоскость (signedArea с учётом знака нормали) и на корректных данных разворота не даёт. Добавлены тесты: куб 8 вершин / 6 квадов CCW-снаружи -> 12 треугольников с наружными нормалями (на старом коде тест падал: face 1 triangle 0 points inward), битый индекс на втором полигоне -> сообщение содержит 'Polygon 1', невыпуклый CCW-полигон (0,0),(1,1),(2,0),(2,2),(0,2) сохраняет порядок без разворота. mvn test: 85/85 зелёные (82 прежних + 3 новых). Отклонение от текста задачи: пункт 'сохранить прежние 13 тестов' выполнен на 12 из 13 — тест clockwisePolygonIsFlippedToCounterClockwise проверял именно снятое поведение, поэтому заменён на clockwisePolygonKeepsOriginalWinding с тем же покрытием; всего в TriangulatorTest 16 тестов.",
+      "branch": "feature/renderer-winding-fix",
+      "commit": "d0d77bdac20b402f284e0db0d7274f3944280993"
+    },
+    {
+      "id": 47,
+      "role": "renderer_dev",
+      "phase": 2,
+      "status": "pending",
+      "summary": "ЗАДАЧА R2 (альфа) — Framebuffer + RenderSettings",
+      "branch": "",
+      "commit": ""
+    }
+  ],
+  "recent_commits": [
+    {
+      "hash": "d095ecb",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "Merge remote-tracking branch 'origin/feature/renderer-winding-fix' into dev"
+    },
+    {
+      "hash": "d0d77bd",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "keep obj winding in triangulation and cover cube faces with tests"
+    },
+    {
+      "hash": "34e1f5c",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "Merge remote-tracking branch 'origin/feature/renderer-triangulation-alpha' into dev"
+    },
+    {
+      "hash": "8e371da",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "add fan triangulation for model polygons and tests"
+    },
+    {
+      "hash": "6ffbf02",
+      "author": "vladi",
+      "date": "2026-12-09",
+      "message": "merge feature/math-vec24-mat3-tests into dev"
+    },
+    {
+      "hash": "60c2f59",
+      "author": "vladi",
+      "date": "2026-12-09",
+      "message": "add unit tests for Vector2f, Vector4f, and Matrix3f"
+    },
+    {
+      "hash": "f0b376e",
+      "author": "vladi",
+      "date": "2026-12-09",
+      "message": "merge feature/math-edge-tests into dev"
+    },
+    {
+      "hash": "75b55f6",
+      "author": "vladi",
+      "date": "2026-12-08",
+      "message": "add edge-case tests for Transform3f, Camera, and Matrix4f"
+    },
+    {
+      "hash": "f113aed",
+      "author": "vladi",
+      "date": "2026-12-07",
+      "message": "add cube.obj test fixture and update README"
+    },
+    {
+      "hash": "00bd0b4",
+      "author": "vladi",
+      "date": "2026-12-07",
+      "message": "add javafx-maven-plugin to pom.xml"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A1",
+      "title": "mvn clean test",
+      "done": true,
+      "desc": "82/82 тестов зелёные на dev"
+    },
+    {
+      "id": "A2",
+      "title": "vecmath / module-info",
+      "done": false,
+      "desc": "Удалится после замены RenderEngine"
+    },
+    {
+      "id": "A3",
+      "title": "Рендер куба",
+      "done": false,
+      "desc": "Ждёт Framebuffer + ZBuffer"
+    },
+    {
+      "id": "A4",
+      "title": "Вогнутый n-угольник",
+      "done": false,
+      "desc": "Ждёт ear clipping"
+    },
+    {
+      "id": "A5",
+      "title": "Z-буфер",
+      "done": false,
+      "desc": "Ждёт Rasterizer"
+    },
+    {
+      "id": "A6",
+      "title": "Near-plane clip",
+      "done": false,
+      "desc": "Ждёт Renderer"
+    },
+    {
+      "id": "A7",
+      "title": "Текстура + V-flip",
+      "done": false,
+      "desc": "Ждёт Texture + 1/w"
+    },
+    {
+      "id": "A8",
+      "title": "Освещение",
+      "done": false,
+      "desc": "Ждёт Light + Normals"
+    },
+    {
+      "id": "A9",
+      "title": "Удаление вершины",
+      "done": true,
+      "desc": "В SceneDocument готово, ждёт UI"
+    },
+    {
+      "id": "A10",
+      "title": "Удаление полигона",
+      "done": true,
+      "desc": "В SceneDocument готово, ждёт UI"
+    },
+    {
+      "id": "A11",
+      "title": "Несколько камер",
+      "done": true,
+      "desc": "В SceneDocument готово, ждёт рендер"
+    },
+    {
+      "id": "A12",
+      "title": "Портативный билд",
+      "done": false,
+      "desc": "jpackage вне IDE (ui_designer)"
+    },
+    {
+      "id": "A13",
+      "title": "PerfMain <= 33мс",
+      "done": false,
+      "desc": "1280x720 / 20k tris"
+    },
+    {
+      "id": "A14",
+      "title": "Alert при ошибках",
+      "done": true,
+      "desc": "Базовый Alert в GuiController"
+    },
+    {
+      "id": "A15",
+      "title": "Гигиена репо",
+      "done": true,
+      "desc": "Нет agent-hub/.env/SQL в Simple3DViewer"
+    },
+    {
+      "id": "A16",
+      "title": "Границы пакетов",
+      "done": false,
+      "desc": "render_engine без javafx.* (после переезда)"
+    },
+    {
+      "id": "A17",
+      "title": "Трансформации",
+      "done": true,
+      "desc": "T*Rz*Ry*Rx*S и экспорт проверены"
+    },
+    {
+      "id": "A18",
+      "title": "Камера",
+      "done": true,
+      "desc": "orbit/pitch/zoom/pan проверены"
+    },
+    {
+      "id": "A19",
+      "title": "Все контролы UI",
+      "done": false,
+      "desc": "Финальный IKEA-UI"
+    },
+    {
+      "id": "A20",
+      "title": "Wireframe поверх",
+      "done": false,
+      "desc": "Depth bias в Rasterizer"
+    }
+  ]
+}
