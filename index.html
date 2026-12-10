@@ -1,241 +1,419 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple3DViewer — Дорожная карта и прогресс</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-2: #1f2630;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --green: #3fb950;
-      --green-bg: rgba(63, 185, 80, 0.14);
-      --yellow: #d29922;
-      --yellow-bg: rgba(210, 153, 34, 0.14);
-      --blue: #58a6ff;
-      --blue-bg: rgba(88, 166, 255, 0.14);
-      --red: #f85149;
-      --red-bg: rgba(248, 81, 73, 0.14);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 24px 16px 64px;
-    }
-    .container { max-width: 1120px; margin: 0 auto; }
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
-      margin-bottom: 20px;
-    }
-    .top-row {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      margin-bottom: 14px;
-    }
-    h1 { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; }
-    .pill {
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px; color: var(--muted);
-    }
-    .pill strong { color: var(--text); }
-    .progress-wrap { margin-top: 8px; }
-    .progress-head { display: flex; justify-content: space-between; font-size: 0.92rem; margin-bottom: 6px; }
-    .progress-bar {
-      width: 100%; height: 12px; background: var(--surface-2);
-      border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
-    }
-    .progress-fill {
-      height: 100%; background: linear-gradient(90deg, #2ea043, #3fb950);
-      transition: width 0.4s ease;
-    }
-    .grid-3 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px; margin-bottom: 20px;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 18px;
-    }
-    .card h2 {
-      font-size: 1.05rem; margin-bottom: 10px; display: flex;
-      justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .badge {
-      font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-      border: 1px solid transparent; white-space: nowrap;
-    }
-    .b-done { color: var(--green); background: var(--green-bg); border-color: rgba(63,185,80,0.3); }
-    .b-prog { color: var(--blue); background: var(--blue-bg); border-color: rgba(88,166,255,0.3); }
-    .b-pend { color: var(--yellow); background: var(--yellow-bg); border-color: rgba(210,153,34,0.3); }
-    .b-err  { color: var(--red); background: var(--red-bg); border-color: rgba(248,81,73,0.3); }
-    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .list li { font-size: 0.88rem; color: var(--muted); padding-left: 2px; }
-    .list li strong { color: var(--text); }
-    .section-title { font-size: 1.15rem; font-weight: 700; margin: 24px 0 12px; }
-    .milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .ms {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px; font-size: 0.87rem;
-      display: flex; align-items: flex-start; gap: 8px;
-    }
-    .ms.done { border-color: rgba(63,185,80,0.35); }
-    table {
-      width: 100%; border-collapse: collapse; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-      font-size: 0.86rem;
-    }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
-    tr:last-child td { border-bottom: none; }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.82rem; background: var(--surface-2); padding: 1px 5px; border-radius: 5px;
-    }
-    .matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
-    .m-item {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 10px; font-size: 0.82rem; display: flex; gap: 8px; align-items: flex-start;
-    }
-    footer { margin-top: 28px; text-align: center; font-size: 0.8rem; color: var(--muted); }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>SIMPLE3DVIEWER — ROADMAP</title>
+<style>
+  @font-face {
+    font-family: Tiny5;
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url(./assets/tiny5-cyrillic.woff2) format("woff2");
+    unicode-range: U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116;
+  }
+  @font-face {
+    font-family: Tiny5;
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url(./assets/tiny5-latin.woff2) format("woff2");
+  }
+  @font-face {
+    font-family: "Playfair Display";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 900;
+    src: url(./assets/playfair-900.woff2) format("woff2");
+  }
+
+  :root {
+    --c-black: #000;
+    --c-white: #fff;
+    --c-green: #a9ff09;
+    --c-green-deep: #8df401;
+    --c-orange: #dd4000;
+    --c-orange-bright: #ff4b00;
+    --c-pink: #ff00bf;
+    --c-pink-frame: #fc55d5;
+    --c-purple: #8f2cff;
+    --c-purple-bright: #a347ff;
+    --grid: #1c4e22;
+    --font-pixel: "Tiny5", ui-monospace, monospace;
+    --font-display: "Playfair Display", Georgia, serif;
+    --border: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { background: var(--c-black); }
+
+  body {
+    font-family: var(--font-pixel);
+    color: var(--c-white);
+    line-height: 1.45;
+    padding: 0 0 80px;
+    background-color: #0a0010;
+    background-image:
+      repeating-conic-gradient(#12001f 0% 25%, #000 0% 50%);
+    background-size: 48px 48px;
+    background-position: 0 0;
+  }
+
+  a { color: var(--c-green); }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+
+  /* ── тикер ─────────────────────────────────────────────── */
+  .ticker {
+    border-top: var(--border) solid var(--c-pink);
+    border-bottom: var(--border) solid var(--c-pink);
+    background: var(--c-green);
+    color: #000;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+  }
+  .ticker__track {
+    display: inline-block;
+    padding: 4px 0;
+    animation: slide 28s linear infinite;
+  }
+  .ticker__track span { padding: 0 18px; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ── шапка ─────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    border: var(--border) solid var(--c-purple);
+    background: #0d0016;
+    box-shadow: 8px 8px 0 var(--c-pink);
+    padding: 26px 22px 22px;
+    margin-bottom: 26px;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 4px);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 8vw, 92px);
+    line-height: .9;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+    color: var(--c-green);
+    text-shadow: 4px 4px 0 var(--c-orange), -3px -3px 0 var(--c-purple);
+  }
+  .hero h2 {
+    font-size: clamp(18px, 3vw, 30px);
+    color: var(--c-white);
+    background: var(--c-pink);
+    display: inline-block;
+    padding: 2px 10px;
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pill {
+    border: 2px solid var(--c-white);
+    padding: 3px 9px;
+    font-size: 15px;
+    text-transform: uppercase;
+    background: #000;
+  }
+  .pill--green { border-color: var(--c-green); color: var(--c-green); }
+  .pill--orange { border-color: var(--c-orange-bright); color: var(--c-orange-bright); }
+  .pill--pink { border-color: var(--c-pink-frame); color: var(--c-pink-frame); }
+  .pill--purple { border-color: var(--c-purple-bright); color: var(--c-purple-bright); }
+
+  /* ── прогресс ──────────────────────────────────────────── */
+  .progress { margin-top: 22px; }
+  .progress__label { display: flex; justify-content: space-between; align-items: flex-end; font-size: 18px; }
+  .progress__pct { font-family: var(--font-display); font-size: 46px; line-height: 1; color: var(--c-green); }
+  .progress__bar {
+    height: 26px;
+    border: var(--border) solid var(--c-green);
+    background: #000;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress__fill {
+    height: 100%;
+    width: 0;
+    background-image: repeating-linear-gradient(90deg, var(--c-green) 0 12px, var(--c-green-deep) 12px 24px);
+    transition: width .5s steps(20);
+  }
+
+  /* ── сетки и карточки ──────────────────────────────────── */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+
+  .card {
+    border: var(--border) solid var(--c-green);
+    background: #06000c;
+    padding: 16px;
+    box-shadow: 6px 6px 0 rgba(143, 44, 255, .55);
+  }
+  .card h3 {
+    font-size: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px dashed var(--c-purple-bright);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .card p.focus { font-size: 15px; color: #b9a9c9; margin-bottom: 10px; }
+
+  ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  li { font-size: 15px; color: #cbbfd8; }
+  li.ok { color: var(--c-green); }
+  li.todo { color: var(--c-orange-bright); }
+
+  .badge {
+    font-size: 13px;
+    padding: 2px 8px;
+    border: 2px solid currentColor;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .b-done { color: var(--c-green); }
+  .b-prog { color: var(--c-purple-bright); }
+  .b-pend { color: var(--c-orange-bright); }
+  .b-err  { color: var(--c-pink); }
+
+  /* ── секции ────────────────────────────────────────────── */
+  .sec {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 4vw, 44px);
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    margin: 34px 0 14px;
+    color: var(--c-white);
+    text-shadow: 3px 3px 0 var(--c-purple);
+  }
+  .sec span { color: var(--c-green); }
+
+  .milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .ms {
+    border: 2px solid var(--c-purple);
+    background: #08000f;
+    padding: 10px 12px;
+    font-size: 15px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .ms.done { border-color: var(--c-green); background: #040d00; }
+  .ms .note { font-size: 13px; color: #9a8aa8; }
+
+  table { width: 100%; border-collapse: collapse; background: #06000c; border: var(--border) solid var(--c-orange-bright); font-size: 15px; }
+  th, td { padding: 8px 10px; border-bottom: 2px solid #2a1a3a; text-align: left; vertical-align: top; }
+  th { background: var(--c-orange-bright); color: #000; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; }
+  tr:last-child td { border-bottom: none; }
+  code { font-family: var(--font-pixel); background: #17002a; color: var(--c-green); padding: 0 4px; }
+
+  .count {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 6vw, 62px);
+    color: var(--c-orange-bright);
+    border: var(--border) solid var(--c-orange-bright);
+    padding: 2px 16px;
+    background: #000;
+    text-shadow: 3px 3px 0 var(--c-pink);
+    margin-bottom: 14px;
+  }
+
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .links a {
+    border: var(--border) solid var(--c-green);
+    background: #000;
+    color: var(--c-green);
+    text-decoration: none;
+    padding: 8px 18px;
+    font-size: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 5px 5px 0 var(--c-purple);
+  }
+  .links a:hover { background: var(--c-green); color: #000; }
+
+  footer {
+    margin-top: 36px;
+    border-top: var(--border) dashed var(--c-pink);
+    padding-top: 12px;
+    font-size: 14px;
+    color: #9a8aa8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .err { color: var(--c-pink); font-size: 18px; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="top-row">
-        <h1>🧊 Simple3DViewer — Дорожная карта</h1>
-        <div class="meta-pills" id="meta-pills">
-          <span class="pill">Загрузка…</span>
-        </div>
+
+<div class="ticker">
+  <div class="ticker__track" id="ticker-track"></div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>SIMPLE3D<br />VIEWER</h1>
+    <h2>ROADMAP // DEV BUILD</h2>
+    <div class="pills" id="meta-pills"><span class="pill">ЗАГРУЗКА…</span></div>
+    <div class="progress">
+      <div class="progress__label">
+        <span>ГОТОВНОСТЬ ПРОЕКТА</span>
+        <span class="progress__pct" id="progress-pct">0%</span>
       </div>
-      <div class="progress-wrap">
-        <div class="progress-head">
-          <span id="progress-label">Готовность проекта</span>
-          <strong id="progress-pct">0%</strong>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
-      </div>
-    </header>
-
-    <div class="grid-3" id="roles-grid"></div>
-
-    <div class="section-title">📍 Этапы проекта (10 шагов)</div>
-    <div class="milestones" id="milestones-grid"></div>
-
-    <div class="section-title">📋 Очередь задач в Supabase</div>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Роль</th><th>Фаза</th><th>Статус</th><th>Описание</th><th>Ветка / Коммит</th></tr>
-        </thead>
-        <tbody id="tasks-body"></tbody>
-      </table>
+      <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
     </div>
+  </header>
 
-    <div class="section-title">🌿 Последние коммиты в <code>dev</code></div>
-    <div class="card">
-      <ul class="list" id="commits-list"></ul>
-    </div>
+  <div class="grid-3" id="roles-grid"></div>
 
-    <div class="section-title">🧪 Матрица приёмки (A1–A20)</div>
-    <div class="matrix" id="acceptance-grid"></div>
+  <div class="sec">ЭТАПЫ <span>/ 10</span></div>
+  <div class="milestones" id="milestones-grid"></div>
 
-    <footer id="footer-info">Обновляется оркестраторами через roadmap_sync.py</footer>
+  <div class="sec">ОЧЕРЕДЬ ЗАДАЧ <span>// SUPABASE</span></div>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>РОЛЬ</th><th>ФАЗА</th><th>СТАТУС</th><th>ОПИСАНИЕ</th><th>ВЕТКА / КОММИТ</th></tr>
+      </thead>
+      <tbody id="tasks-body"></tbody>
+    </table>
   </div>
 
-  <script>
-    const STATUS_MAP = {
-      done: ["✅ готово", "b-done"],
-      in_progress: ["🔄 в работе", "b-prog"],
-      pending: ["⏳ ожидает", "b-pend"],
-      error: ["❌ отменена/ошибка", "b-err"],
-    };
+  <div class="sec">КОММИТЫ В <span>DEV</span></div>
+  <div class="count" id="commit-count">0</div>
+  <div class="card"><ul id="commits-list"></ul></div>
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
-      }[c]));
-    }
+  <div class="sec">МАТРИЦА ПРИЁМКИ <span>A1–A20</span></div>
+  <div class="milestones" id="acceptance-grid"></div>
 
-    async function load() {
-      const res = await fetch("./data/status.json?t=" + Date.now());
-      const data = await res.json();
+  <div class="links">
+    <a href="https://github.com/cg-task4/Simple3DViewer" target="_blank" rel="noopener">GITHUB / PROJECT</a>
+    <a href="https://github.com/cg-task4" target="_blank" rel="noopener">GITHUB / ORG</a>
+    <a href="https://github.com/cg-task4/Simple3DViewer-Roadmap" target="_blank" rel="noopener">THIS REPO</a>
+  </div>
 
-      const lockTxt = data.lock_live ? `🔒 лок: ${esc(data.lock_owner)}` : "🔓 лок свободен";
-      document.getElementById("meta-pills").innerHTML = `
-        <span class="pill">${lockTxt}</span>
-        <span class="pill">🌿 dev @ <strong>${esc(data.dev_head)}</strong></span>
-        <span class="pill">🧪 Тесты: <strong>${esc(data.tests_summary)}</strong></span>
-        <span class="pill">🆔 ${esc((data.session_id || "").slice(0, 8))}…</span>
-      `;
+  <footer id="footer-info">ОБНОВЛЯЕТСЯ ОРКЕСТРАТОРАМИ ЧЕРЕЗ roadmap_sync.py</footer>
+</div>
 
-      document.getElementById("progress-pct").textContent = `${data.progress_pct}% (${data.done_count}/${data.total_milestones})`;
-      document.getElementById("progress-fill").style.width = `${data.progress_pct}%`;
+<script>
+const STATUS_MAP = {
+  done: ["ГОТОВО", "b-done"],
+  in_progress: ["В РАБОТЕ", "b-prog"],
+  pending: ["ОЖИДАЕТ", "b-pend"],
+  error: ["ОТМЕНЕНА", "b-err"],
+};
 
-      const rolesGrid = document.getElementById("roles-grid");
-      rolesGrid.innerHTML = (data.roles || []).map(r => {
-        const [stLabel, cls] = STATUS_MAP[r.status] || ["• " + r.status, "b-pend"];
-        const doneLi = (r.done_items || []).map(x => `<li>✅ ${esc(x)}</li>`).join("");
-        const todoLi = (r.todo_items || []).map(x => `<li>⏳ ${esc(x)}</li>`).join("");
-        return `
-          <div class="card">
-            <h2><span>${esc(r.icon)} ${esc(r.name)}</span><span class="badge ${cls}">${stLabel}</span></h2>
-            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">${esc(r.focus)}</p>
-            <ul class="list">${doneLi}${todoLi}</ul>
-          </div>
-        `;
-      }).join("");
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
 
-      document.getElementById("milestones-grid").innerHTML = (data.milestones || []).map(m => `
-        <div class="ms ${m.done ? "done" : ""}">
-          <span>${m.done ? "✅" : "⏳"}</span>
-          <div><strong>${esc(m.name)}</strong><div style="font-size:0.78rem;color:var(--muted);">${esc(m.note || "")}</div></div>
-        </div>
-      `).join("");
+function buildTicker(data) {
+  const base = [
+    "SIMPLE3DVIEWER",
+    "ROADMAP",
+    "DEV " + (data.dev_head || "?"),
+    "TESTS " + (data.tests_summary || "?"),
+    "PROGRESS " + data.progress_pct + "%",
+    "FREE * FREE * FREE",
+  ].join(" ★ ");
+  document.getElementById("ticker-track").innerHTML =
+    `<span>${esc(base)}</span><span>${esc(base)}</span>`;
+}
 
-      document.getElementById("tasks-body").innerHTML = (data.tasks || []).map(t => {
-        const [stLabel, cls] = STATUS_MAP[t.status] || [t.status, "b-pend"];
-        const ref = t.branch ? `<code>${esc(t.branch)}</code> ${t.commit ? `(${esc(t.commit.slice(0,7))})` : ""}` : "—";
-        return `
-          <tr>
-            <td>#${t.id}</td>
-            <td><code>${esc(t.role)}</code></td>
-            <td>${t.phase}</td>
-            <td><span class="badge ${cls}">${stLabel}</span></td>
-            <td>${esc(t.summary)}</td>
-            <td>${ref}</td>
-          </tr>
-        `;
-      }).join("");
+async function load() {
+  const res = await fetch("./data/status.json?t=" + Date.now());
+  const data = await res.json();
 
-      document.getElementById("commits-list").innerHTML = (data.recent_commits || []).map(c =>
-        `<li><code>${esc(c.hash)}</code> — <strong>${esc(c.message)}</strong> <span style="color:var(--muted)">(${esc(c.author)}, ${esc(c.date)})</span></li>`
-      ).join("");
+  buildTicker(data);
 
-      document.getElementById("acceptance-grid").innerHTML = (data.acceptance || []).map(a => `
-        <div class="m-item">
-          <span>${a.done ? "✅" : "⬜"}</span>
-          <div><strong>${esc(a.id)}: ${esc(a.title)}</strong><div style="color:var(--muted);font-size:0.78rem;">${esc(a.desc)}</div></div>
-        </div>
-      `).join("");
+  const lockTxt = data.lock_live ? `ЛОК: ${esc(data.lock_owner)}` : "ЛОК СВОБОДЕН";
+  document.getElementById("meta-pills").innerHTML = `
+    <span class="pill pill--pink">${lockTxt}</span>
+    <span class="pill pill--green">DEV @ ${esc(data.dev_head)}</span>
+    <span class="pill pill--orange">ТЕСТЫ: ${esc(data.tests_summary)}</span>
+    <span class="pill pill--purple">SESSION ${esc((data.session_id || "").slice(0, 8))}</span>
+  `;
 
-      document.getElementById("footer-info").textContent =
-        `Обновлено: ${data.updated_at} | Источник: Supabase + origin/dev`;
-    }
+  document.getElementById("progress-pct").textContent =
+    `${data.progress_pct}% (${data.done_count}/${data.total_milestones})`;
+  document.getElementById("progress-fill").style.width = `${data.progress_pct}%`;
 
-    load().catch(err => {
-      document.getElementById("meta-pills").innerHTML = `<span class="pill">Ошибка загрузки status.json: ${esc(err)}</span>`;
-    });
-  </script>
+  document.getElementById("roles-grid").innerHTML = (data.roles || []).map(r => {
+    const [stLabel, cls] = STATUS_MAP[r.status] || [r.status, "b-pend"];
+    const doneLi = (r.done_items || []).map(x => `<li class="ok">+ ${esc(x)}</li>`).join("");
+    const todoLi = (r.todo_items || []).map(x => `<li class="todo">> ${esc(x)}</li>`).join("");
+    return `
+      <div class="card">
+        <h3><span>${esc(r.icon)} ${esc(r.name)}</span><span class="badge ${cls}">${stLabel}</span></h3>
+        <p class="focus">${esc(r.focus)}</p>
+        <ul>${doneLi}${todoLi}</ul>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("milestones-grid").innerHTML = (data.milestones || []).map(m => `
+    <div class="ms ${m.done ? "done" : ""}">
+      <span>${m.done ? "[X]" : "[ ]"}</span>
+      <div><strong>${esc(m.name)}</strong><div class="note">${esc(m.note || "")}</div></div>
+    </div>
+  `).join("");
+
+  document.getElementById("tasks-body").innerHTML = (data.tasks || []).map(t => {
+    const [stLabel, cls] = STATUS_MAP[t.status] || [t.status, "b-pend"];
+    const ref = t.branch ? `<code>${esc(t.branch)}</code> ${t.commit ? `(${esc(String(t.commit).slice(0, 7))})` : ""}` : "—";
+    return `
+      <tr>
+        <td>#${esc(t.id)}</td>
+        <td><code>${esc(t.role)}</code></td>
+        <td>${esc(t.phase)}</td>
+        <td><span class="badge ${cls}">${stLabel}</span></td>
+        <td>${esc(t.summary)}</td>
+        <td>${ref}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const commits = data.recent_commits || [];
+  document.getElementById("commit-count").textContent =
+    `ЗАКОММИЧЕНО: ${data.recent_commits_total ?? commits.length}`;
+  document.getElementById("commits-list").innerHTML = commits.map(c =>
+    `<li><code>${esc(c.hash)}</code> ${esc(c.message)} <span style="color:#9a8aa8">(${esc(c.author)}, ${esc(c.date)})</span></li>`
+  ).join("");
+
+  document.getElementById("acceptance-grid").innerHTML = (data.acceptance || []).map(a => `
+    <div class="ms ${a.done ? "done" : ""}">
+      <span>${a.done ? "[X]" : "[ ]"}</span>
+      <div><strong>${esc(a.id)}: ${esc(a.title)}</strong><div class="note">${esc(a.desc)}</div></div>
+    </div>
+  `).join("");
+
+  document.getElementById("footer-info").textContent =
+    `ОБНОВЛЕНО: ${data.updated_at} // ИСТОЧНИК: SUPABASE + ORIGIN/DEV`;
+}
+
+load().catch(err => {
+  document.getElementById("meta-pills").innerHTML =
+    `<span class="pill err">ОШИБКА STATUS.JSON: ${esc(err)}</span>`;
+});
+</script>
 </body>
 </html>
