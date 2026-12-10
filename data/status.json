@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-10 13:40:32",
+  "updated_at": "2026-12-10 15:18:41",
   "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
   "lock_live": false,
   "lock_owner": "",
-  "dev_head": "5cd532e",
+  "dev_head": "1cc9f02",
   "main_head": "c978bcc",
   "tests_summary": "82/82 зелёные",
   "progress_pct": 60,
@@ -29,7 +29,7 @@
     {
       "icon": "🎨",
       "name": "ui_designer",
-      "status": "pending",
+      "status": "in_progress",
       "focus": "OBJ I/O, SceneDocument, IKEA-UI, деплой jpackage",
       "done_items": [
         "ObjReader (BOM, CRLF, -1, ошибки со строкой) и ObjWriter",
@@ -132,7 +132,7 @@
       "id": 28,
       "role": "ui_designer",
       "phase": 3,
-      "status": "pending",
+      "status": "in_progress",
       "summary": "Небольшая задача (ветка от origin/dev, например feature/ui-styles-and-obj-tests):",
       "branch": "",
       "commit": ""
@@ -194,6 +194,18 @@
   ],
   "recent_commits": [
     {
+      "hash": "1cc9f02",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "Merge remote-tracking branch 'origin/feature/render-rasterizer-alpha' into dev"
+    },
+    {
+      "hash": "edf8115",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "add z-buffered triangle rasterizer with coverage tests"
+    },
+    {
       "hash": "5cd532e",
       "author": "Ar1z0",
       "date": "2026-12-10",
@@ -240,18 +252,6 @@
       "author": "vladi",
       "date": "2026-12-09",
       "message": "add unit tests for Vector2f, Vector4f, and Matrix3f"
-    },
-    {
-      "hash": "f0b376e",
-      "author": "vladi",
-      "date": "2026-12-09",
-      "message": "merge feature/math-edge-tests into dev"
-    },
-    {
-      "hash": "75b55f6",
-      "author": "vladi",
-      "date": "2026-12-08",
-      "message": "add edge-case tests for Transform3f, Camera, and Matrix4f"
     }
   ],
   "acceptance": [
