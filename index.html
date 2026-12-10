@@ -271,6 +271,62 @@
     background: rgba(57, 255, 20, 0.12);
     color: var(--c-green);
   }
+  .glitch-pop {
+    position: fixed;
+    left: 290px;
+    top: 86px;
+    width: 266px;
+    z-index: 65;
+    border: var(--border) solid var(--c-pink);
+    background: #100018;
+    box-shadow: 7px 7px 0 var(--c-orange);
+    padding: 12px;
+    color: var(--c-white);
+    display: none;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .glitch-pop.open { display: flex; }
+  .glitch-pop.dragging { opacity: 0.92; z-index: 9999; }
+  .glitch-pop__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--c-pink);
+    text-transform: uppercase;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .glitch-pop__top:active { cursor: grabbing; }
+  .glitch-pop__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .glitch-pop__box {
+    border: 2px solid var(--c-purple);
+    background: #07000c;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .glitch-pop__box label {
+    display: flex;
+    justify-content: space-between;
+    color: #d6c8e0;
+  }
+  .glitch-pop input[type="range"] {
+    width: 100%;
+    accent-color: var(--c-pink);
+    cursor: pointer;
+    height: 6px;
+  }
+  .glitch-pop .player-btn { font-size: 12px; padding: 6px 4px; }
   @media (min-width: 1280px) and (max-width: 1760px) {
     .wrap { margin-left: 288px; margin-right: 280px; max-width: none; }
   }
@@ -280,6 +336,13 @@
       width: 100%;
       max-width: 1180px;
       margin: 18px auto 0;
+    }
+    .glitch-pop.open {
+      left: 14px;
+      right: 14px;
+      top: 72px;
+      width: auto;
+      max-width: 340px;
     }
   }
 </style>
@@ -317,7 +380,32 @@
     <span>🔊</span>
     <input id="pl-vol" type="range" min="0" max="1" step="0.02" value="0.65" />
   </div>
+  <button class="player-btn" id="pl-glitch-btn" type="button">🎛 ГЛИТЧ-ОКНО</button>
   <audio id="bg-audio" preload="auto" autoplay></audio>
+</aside>
+
+<aside class="glitch-pop" id="glitch-pop">
+  <div class="glitch-pop__top" id="gl-drag" title="Потяни, чтобы переместить окно">
+    <span>⠿ GLITCH // КОНСОЛЬ</span>
+    <button class="ad-side__close" id="gl-close" type="button" title="Закрыть">✕</button>
+  </div>
+  <button class="player-btn" id="btn-glitch-toggle" type="button">⚡ ГЛИТЧ: ВЫКЛ</button>
+  <div class="glitch-pop__box">
+    <label>ГЛИТЧ <span id="glitch-val">0</span>px</label>
+    <input type="range" id="glitch" min="0" max="14" value="0" />
+  </div>
+  <div class="glitch-pop__box">
+    <label>ОБЪЕКТОВ: <span id="toy-count">0</span><span>КЛИКОВ: <span id="clicks">0</span></span></label>
+    <div class="glitch-pop__row">
+      <button class="player-btn" id="btn-add" type="button">+ ОБЪЕКТ</button>
+      <button class="player-btn" id="btn-burst" type="button">РАЗБРОС</button>
+    </div>
+    <div class="glitch-pop__row">
+      <button class="player-btn" id="btn-magnet" type="button">МАГНИТ</button>
+      <button class="player-btn" id="btn-pet" type="button">ПОГЛАДИТЬ</button>
+    </div>
+    <button class="player-btn" id="btn-sound" type="button">ЗВУК: ВКЛ</button>
+  </div>
 </aside>
 
 <div class="wrap">
@@ -331,32 +419,6 @@
       <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
     </div>
   </header>
-
-  <div class="console">
-    <div class="ctl">
-      <label>ГЛИТЧ <span id="glitch-val">0</span>px</label>
-      <input type="range" id="glitch" min="0" max="14" value="0" />
-    </div>
-    <div class="ctl">
-      <label>ОБЪЕКТОВ: <span class="counter" id="toy-count">0</span></label>
-      <div class="row">
-        <button class="btn" id="btn-add">+ ОБЪЕКТ</button>
-        <button class="btn btn--orange" id="btn-burst">РАЗБРОСАТЬ</button>
-      </div>
-    </div>
-    <div class="ctl">
-      <label>РЕЖИМЫ</label>
-      <div class="row">
-        <button class="btn" id="btn-magnet">МАГНИТ</button>
-        <button class="btn" id="btn-pet">ПОГЛАДИТЬ ВСЁ</button>
-        <button class="btn btn--pink" id="btn-sound">ЗВУК: ВКЛ</button>
-      </div>
-    </div>
-    <div class="ctl">
-      <label>КЛИКОВ ПО МИРУ</label>
-      <div class="counter" id="clicks">0</div>
-    </div>
-  </div>
 
   <div class="grid-3" id="roles-grid"></div>
 
@@ -987,6 +1049,94 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
     }
   });
   audio.addEventListener("ended", nextRandomTrack);
+})();
+
+(function initGlitchPop() {
+  const pop = document.getElementById("glitch-pop");
+  const openBtn = document.getElementById("pl-glitch-btn");
+  const closeBtn = document.getElementById("gl-close");
+  const toggleBtn = document.getElementById("btn-glitch-toggle");
+  const slider = document.getElementById("glitch");
+  const valEl = document.getElementById("glitch-val");
+  const dragHandle = document.getElementById("gl-drag");
+
+  let glitchOn = false;
+  let lastLevel = 5;
+
+  function applyGlitch() {
+    const px = glitchOn ? Number(slider.value || lastLevel) : 0;
+    document.documentElement.style.setProperty("--glitch", px + "px");
+    valEl.textContent = px;
+    toggleBtn.classList.toggle("active", glitchOn);
+    toggleBtn.textContent = "⚡ ГЛИТЧ: " + (glitchOn ? "ВКЛ" : "ВЫКЛ");
+  }
+
+  openBtn.addEventListener("click", () => {
+    const isOpen = pop.classList.toggle("open");
+    openBtn.classList.toggle("active", isOpen);
+  });
+  closeBtn.addEventListener("click", () => {
+    pop.classList.remove("open");
+    openBtn.classList.remove("active");
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    glitchOn = !glitchOn;
+    if (glitchOn && Number(slider.value) === 0) slider.value = String(lastLevel);
+    applyGlitch();
+  });
+
+  slider.addEventListener("input", () => {
+    const v = Number(slider.value);
+    if (v > 0) {
+      lastLevel = v;
+      glitchOn = true;
+    } else {
+      glitchOn = false;
+    }
+    applyGlitch();
+  });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("s3dv_glitch_pos") || "null");
+    if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+      const maxX = Math.max(8, window.innerWidth - 274);
+      const maxY = Math.max(8, window.innerHeight - 120);
+      pop.style.left = Math.min(Math.max(8, saved.x), maxX) + "px";
+      pop.style.top = Math.min(Math.max(8, saved.y), maxY) + "px";
+    }
+  } catch (_) {}
+
+  let drag = null;
+  dragHandle.addEventListener("pointerdown", e => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const rect = pop.getBoundingClientRect();
+    drag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+    pop.classList.add("dragging");
+    pop.style.left = rect.left + "px";
+    pop.style.top = rect.top + "px";
+    dragHandle.setPointerCapture(e.pointerId);
+  });
+  dragHandle.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const maxX = Math.max(4, window.innerWidth - pop.offsetWidth - 4);
+    const maxY = Math.max(4, window.innerHeight - pop.offsetHeight - 4);
+    pop.style.left = Math.min(Math.max(4, e.clientX - drag.dx), maxX) + "px";
+    pop.style.top = Math.min(Math.max(4, e.clientY - drag.dy), maxY) + "px";
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    drag = null;
+    pop.classList.remove("dragging");
+    try {
+      localStorage.setItem("s3dv_glitch_pos", JSON.stringify({
+        x: parseFloat(pop.style.left),
+        y: parseFloat(pop.style.top),
+      }));
+    } catch (_) {}
+  };
+  dragHandle.addEventListener("pointerup", endDrag);
+  dragHandle.addEventListener("pointercancel", endDrag);
 })();
 </script>
 </body>
