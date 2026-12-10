@@ -271,10 +271,25 @@
     background: rgba(57, 255, 20, 0.12);
     color: var(--c-green);
   }
+  .player-side.closed, .glitch-pop.closed { display: none; }
+  .mini-reopen {
+    position: fixed;
+    left: 16px;
+    top: 56px;
+    z-index: 60;
+    display: none;
+    gap: 6px;
+  }
+  .mini-reopen.has-btn { display: flex; }
+  .mini-reopen .player-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+    box-shadow: 3px 3px 0 var(--c-purple);
+  }
   .glitch-pop {
     position: fixed;
-    left: 290px;
-    top: 86px;
+    left: 296px;
+    top: 152px;
     width: 266px;
     z-index: 65;
     border: var(--border) solid var(--c-pink);
@@ -282,12 +297,12 @@
     box-shadow: 7px 7px 0 var(--c-orange);
     padding: 12px;
     color: var(--c-white);
-    display: none;
+    display: flex;
     flex-direction: column;
     gap: 9px;
+    transform: rotate(-2.4deg);
   }
-  .glitch-pop.open { display: flex; }
-  .glitch-pop.dragging { opacity: 0.92; z-index: 9999; }
+  .glitch-pop.dragging { opacity: 0.92; z-index: 9999; transform: rotate(0deg); }
   .glitch-pop__top {
     display: flex;
     align-items: center;
@@ -331,18 +346,12 @@
     .wrap { margin-left: 288px; margin-right: 280px; max-width: none; }
   }
   @media (max-width: 1279px) {
-    .player-side, .ad-side {
+    .player-side, .ad-side, .glitch-pop {
       position: static;
       width: 100%;
       max-width: 1180px;
       margin: 18px auto 0;
-    }
-    .glitch-pop.open {
-      left: 14px;
-      right: 14px;
-      top: 72px;
-      width: auto;
-      max-width: 340px;
+      transform: none;
     }
   }
 </style>
@@ -356,10 +365,18 @@
 
 <div class="ticker"><div class="ticker__track" id="ticker-top"></div></div>
 
+<div class="mini-reopen" id="mini-reopen">
+  <button class="player-btn" id="pl-reopen" type="button" style="display:none;">🎧 ПЛЕЕР</button>
+  <button class="player-btn" id="gl-reopen" type="button" style="display:none;">⚡ ГЛИТЧ</button>
+</div>
+
 <aside class="player-side" id="player-side">
   <div class="player-side__top" id="pl-drag" title="Потяни, чтобы переместить плеер">
     <span>⠿ AUDIO // ONDA ANDAR</span>
-    <span id="pl-badge">SHUFFLE</span>
+    <span style="display:flex;align-items:center;gap:6px;">
+      <span id="pl-badge">SHUFFLE</span>
+      <button class="ad-side__close" id="pl-close" type="button" title="Закрыть плеер">✕</button>
+    </span>
   </div>
   <canvas id="pl-viz" width="232" height="92"></canvas>
   <div class="player-side__now">
@@ -380,7 +397,6 @@
     <span>🔊</span>
     <input id="pl-vol" type="range" min="0" max="1" step="0.02" value="0.65" />
   </div>
-  <button class="player-btn" id="pl-glitch-btn" type="button">🎛 ГЛИТЧ-ОКНО</button>
   <audio id="bg-audio" preload="auto" autoplay></audio>
 </aside>
 
@@ -389,7 +405,7 @@
     <span>⠿ GLITCH // КОНСОЛЬ</span>
     <button class="ad-side__close" id="gl-close" type="button" title="Закрыть">✕</button>
   </div>
-  <button class="player-btn" id="btn-glitch-toggle" type="button">⚡ ГЛИТЧ: ВЫКЛ</button>
+  <button class="player-btn active" id="btn-glitch-toggle" type="button">⚡ ГЛИТЧ + ОБЪЕКТЫ: ВКЛ</button>
   <div class="glitch-pop__box">
     <label>ГЛИТЧ <span id="glitch-val">0</span>px</label>
     <input type="range" id="glitch" min="0" max="14" value="0" />
@@ -814,6 +830,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
 
   let dragState = null;
   dragHandle.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const rect = playerBox.getBoundingClientRect();
     dragState = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
@@ -1053,47 +1070,65 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
 
 (function initGlitchPop() {
   const pop = document.getElementById("glitch-pop");
-  const openBtn = document.getElementById("pl-glitch-btn");
+  const player = document.getElementById("player-side");
+  const miniReopen = document.getElementById("mini-reopen");
+  const plReopen = document.getElementById("pl-reopen");
+  const glReopen = document.getElementById("gl-reopen");
+  const plClose = document.getElementById("pl-close");
   const closeBtn = document.getElementById("gl-close");
   const toggleBtn = document.getElementById("btn-glitch-toggle");
   const slider = document.getElementById("glitch");
   const valEl = document.getElementById("glitch-val");
   const dragHandle = document.getElementById("gl-drag");
+  const toysBox = document.getElementById("toys");
 
-  let glitchOn = false;
-  let lastLevel = 5;
+  let glitchOn = true;
+  let lastLevel = 0;
+
+  function syncReopenBar() {
+    const pClosed = player.classList.contains("closed");
+    const gClosed = pop.classList.contains("closed");
+    plReopen.style.display = pClosed ? "inline-block" : "none";
+    glReopen.style.display = gClosed ? "inline-block" : "none";
+    miniReopen.classList.toggle("has-btn", pClosed || gClosed);
+  }
 
   function applyGlitch() {
     const px = glitchOn ? Number(slider.value || lastLevel) : 0;
     document.documentElement.style.setProperty("--glitch", px + "px");
     valEl.textContent = px;
+    toysBox.style.display = glitchOn ? "block" : "none";
     toggleBtn.classList.toggle("active", glitchOn);
-    toggleBtn.textContent = "⚡ ГЛИТЧ: " + (glitchOn ? "ВКЛ" : "ВЫКЛ");
+    toggleBtn.textContent = "⚡ ГЛИТЧ + ОБЪЕКТЫ: " + (glitchOn ? "ВКЛ" : "ВЫКЛ");
   }
 
-  openBtn.addEventListener("click", () => {
-    const isOpen = pop.classList.toggle("open");
-    openBtn.classList.toggle("active", isOpen);
+  plClose.addEventListener("click", () => {
+    player.classList.add("closed");
+    syncReopenBar();
+  });
+  plReopen.addEventListener("click", () => {
+    player.classList.remove("closed");
+    syncReopenBar();
   });
   closeBtn.addEventListener("click", () => {
-    pop.classList.remove("open");
-    openBtn.classList.remove("active");
+    pop.classList.add("closed");
+    syncReopenBar();
+  });
+  glReopen.addEventListener("click", () => {
+    pop.classList.remove("closed");
+    syncReopenBar();
   });
 
   toggleBtn.addEventListener("click", () => {
     glitchOn = !glitchOn;
-    if (glitchOn && Number(slider.value) === 0) slider.value = String(lastLevel);
+    if (glitchOn && Number(slider.value) === 0 && lastLevel > 0) slider.value = String(lastLevel);
     applyGlitch();
   });
 
   slider.addEventListener("input", () => {
     const v = Number(slider.value);
-    if (v > 0) {
-      lastLevel = v;
-      glitchOn = true;
-    } else {
-      glitchOn = false;
-    }
+    lastLevel = v;
+    if (v > 0) glitchOn = true;
     applyGlitch();
   });
 
@@ -1109,6 +1144,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
 
   let drag = null;
   dragHandle.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const rect = pop.getBoundingClientRect();
     drag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
