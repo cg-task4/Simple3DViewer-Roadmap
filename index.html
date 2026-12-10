@@ -172,6 +172,19 @@
     letter-spacing: 1px;
     color: var(--c-green);
     text-transform: uppercase;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    padding: 2px 0;
+  }
+  .player-side__top:active { cursor: grabbing; }
+  .player-side.dragging { opacity: 0.92; z-index: 9999; }
+  #pl-viz {
+    width: 100%;
+    height: 92px;
+    display: block;
+    background: #040008;
+    border: 2px solid var(--c-purple);
   }
   .player-side__now {
     border: 2px solid var(--c-purple);
@@ -281,10 +294,11 @@
 <div class="ticker"><div class="ticker__track" id="ticker-top"></div></div>
 
 <aside class="player-side" id="player-side">
-  <div class="player-side__top">
-    <span>AUDIO // ONDA ANDAR</span>
-    <span id="pl-badge">SHUFFLE ON</span>
+  <div class="player-side__top" id="pl-drag" title="Потяни, чтобы переместить плеер">
+    <span>⠿ AUDIO // ONDA ANDAR</span>
+    <span id="pl-badge">SHUFFLE</span>
   </div>
+  <canvas id="pl-viz" width="232" height="92"></canvas>
   <div class="player-side__now">
     <div class="player-side__title" id="pl-title">...</div>
     <div class="player-side__artist" id="pl-artist">ONDA ANDAR</div>
@@ -705,6 +719,10 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
   ];
 
   const audio = document.getElementById("bg-audio");
+  const playerBox = document.getElementById("player-side");
+  const dragHandle = document.getElementById("pl-drag");
+  const vizCanvas = document.getElementById("pl-viz");
+  const vctx = vizCanvas.getContext("2d");
   const titleEl = document.getElementById("pl-title");
   const artistEl = document.getElementById("pl-artist");
   const curEl = document.getElementById("pl-cur");
@@ -718,6 +736,173 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
   let idx = Math.floor(Math.random() * TRACKS.length);
   const history = [];
   let userPaused = false;
+
+  // ── Drag & Drop плеера ──────────────────────────────────
+  try {
+    const saved = JSON.parse(localStorage.getItem("s3dv_player_pos") || "null");
+    if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+      const maxX = Math.max(8, window.innerWidth - 266);
+      const maxY = Math.max(8, window.innerHeight - 120);
+      playerBox.style.position = "fixed";
+      playerBox.style.left = Math.min(Math.max(8, saved.x), maxX) + "px";
+      playerBox.style.top = Math.min(Math.max(8, saved.y), maxY) + "px";
+      playerBox.style.margin = "0";
+    }
+  } catch (_) {}
+
+  let dragState = null;
+  dragHandle.addEventListener("pointerdown", e => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const rect = playerBox.getBoundingClientRect();
+    dragState = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+    playerBox.classList.add("dragging");
+    playerBox.style.position = "fixed";
+    playerBox.style.margin = "0";
+    playerBox.style.left = rect.left + "px";
+    playerBox.style.top = rect.top + "px";
+    dragHandle.setPointerCapture(e.pointerId);
+  });
+  dragHandle.addEventListener("pointermove", e => {
+    if (!dragState) return;
+    const maxX = Math.max(4, window.innerWidth - playerBox.offsetWidth - 4);
+    const maxY = Math.max(4, window.innerHeight - playerBox.offsetHeight - 4);
+    const nx = Math.min(Math.max(4, e.clientX - dragState.dx), maxX);
+    const ny = Math.min(Math.max(4, e.clientY - dragState.dy), maxY);
+    playerBox.style.left = nx + "px";
+    playerBox.style.top = ny + "px";
+  });
+  const endDrag = () => {
+    if (!dragState) return;
+    dragState = null;
+    playerBox.classList.remove("dragging");
+    try {
+      localStorage.setItem("s3dv_player_pos", JSON.stringify({
+        x: parseFloat(playerBox.style.left),
+        y: parseFloat(playerBox.style.top),
+      }));
+    } catch (_) {}
+  };
+  dragHandle.addEventListener("pointerup", endDrag);
+  dragHandle.addEventListener("pointercancel", endDrag);
+
+  // ── Web Audio API Визуализатор ──────────────────────────
+  let actx = null;
+  let analyser = null;
+  let freqData = null;
+  let waveData = null;
+  const peaks = new Float32Array(32);
+  let phase = 0;
+
+  function ensureAudioGraph() {
+    if (actx) {
+      if (actx.state === "suspended") actx.resume().catch(() => {});
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      actx = new AC();
+      const src = actx.createMediaElementSource(audio);
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.72;
+      src.connect(analyser);
+      analyser.connect(actx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      waveData = new Uint8Array(analyser.frequencyBinCount);
+      if (actx.state === "suspended") actx.resume().catch(() => {});
+    } catch (_) {}
+  }
+
+  function drawViz() {
+    requestAnimationFrame(drawViz);
+    const W = vizCanvas.width;
+    const H = vizCanvas.height;
+
+    vctx.fillStyle = "rgba(4, 0, 10, 0.32)";
+    vctx.fillRect(0, 0, W, H);
+
+    let bass = 0;
+    if (analyser && !audio.paused) {
+      analyser.getByteFrequencyData(freqData);
+      analyser.getByteTimeDomainData(waveData);
+      for (let i = 0; i < 6; i++) bass += freqData[i];
+      bass = bass / (6 * 255);
+    } else {
+      phase += 0.04;
+      bass = 0.06 + 0.04 * Math.sin(phase);
+    }
+
+    // Реакция рамки плеера на бас
+    const glow = Math.round(7 + bass * 18);
+    playerBox.style.boxShadow = `${glow}px ${glow}px 0 ${bass > 0.58 ? "#ff2a85" : "#9d4edd"}`;
+
+    // 1. Кислотное бас-кольцо в центре
+    const cx = W / 2;
+    const cy = H * 0.42;
+    const r = 10 + bass * 26;
+    phase += 0.05 + bass * 0.18;
+    vctx.save();
+    vctx.translate(cx, cy);
+    vctx.rotate(phase);
+    vctx.strokeStyle = bass > 0.55 ? "#ff2a85" : "#39ff14";
+    vctx.lineWidth = 1.6 + bass * 2.5;
+    vctx.shadowColor = bass > 0.55 ? "#ff2a85" : "#39ff14";
+    vctx.shadowBlur = 10 + bass * 14;
+    vctx.beginPath();
+    const spikes = 16;
+    for (let i = 0; i <= spikes; i++) {
+      const ang = (i / spikes) * Math.PI * 2;
+      const bin = freqData ? freqData[(i * 3) % freqData.length] / 255 : 0.15;
+      const rr = r + bin * 14 * (i % 2 === 0 ? 1.2 : 0.7);
+      const px = Math.cos(ang) * rr;
+      const py = Math.sin(ang) * rr;
+      if (i === 0) vctx.moveTo(px, py);
+      else vctx.lineTo(px, py);
+    }
+    vctx.closePath();
+    vctx.stroke();
+    vctx.restore();
+
+    // 2. 32 неоновых столбика спектра + пики
+    const bars = 32;
+    const bw = W / bars;
+    for (let i = 0; i < bars; i++) {
+      const v = (freqData && !audio.paused)
+        ? freqData[Math.floor(i * 2.2)] / 255
+        : (0.08 + 0.06 * Math.sin(phase * 2 + i * 0.4));
+      const bh = Math.max(2, v * (H * 0.78));
+      if (bh > peaks[i]) peaks[i] = bh;
+      else peaks[i] = Math.max(2, peaks[i] - 1.15);
+
+      const grad = vctx.createLinearGradient(0, H, 0, H - bh);
+      grad.addColorStop(0, "#39ff14");
+      grad.addColorStop(0.55, "#ff7a00");
+      grad.addColorStop(1, "#ff2a85");
+      vctx.fillStyle = grad;
+      vctx.fillRect(i * bw + 1, H - bh, bw - 2, bh);
+
+      vctx.fillStyle = "#ffffff";
+      vctx.fillRect(i * bw + 1, H - peaks[i] - 2, bw - 2, 2);
+    }
+
+    // 3. Осциллограмма поверх с хроматическим сдвигом
+    if (waveData && !audio.paused) {
+      for (const [col, off] of [["#ff2a85", -1.5], ["#39ff14", 1.5]]) {
+        vctx.beginPath();
+        vctx.strokeStyle = col;
+        vctx.lineWidth = 1.5;
+        for (let i = 0; i < waveData.length; i++) {
+          const x = (i / (waveData.length - 1)) * W;
+          const y = (waveData[i] / 255) * H * 0.65 + H * 0.12 + off;
+          if (i === 0) vctx.moveTo(x, y);
+          else vctx.lineTo(x, y);
+        }
+        vctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawViz);
 
   function fmt(sec) {
     if (!isFinite(sec) || sec < 0) return "0:00";
@@ -792,7 +977,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
     }
   });
 
-  audio.addEventListener("play", () => { playBtn.textContent = "⏸"; });
+  audio.addEventListener("play", () => { ensureAudioGraph(); playBtn.textContent = "⏸"; });
   audio.addEventListener("pause", () => { playBtn.textContent = "▶"; });
   audio.addEventListener("loadedmetadata", () => { durEl.textContent = fmt(audio.duration); });
   audio.addEventListener("timeupdate", () => {
