@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-10 15:18:41",
+  "updated_at": "2026-12-10 15:20:57",
   "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
   "lock_live": false,
   "lock_owner": "",
   "dev_head": "1cc9f02",
   "main_head": "c978bcc",
-  "tests_summary": "82/82 зелёные",
-  "progress_pct": 60,
-  "done_count": 6,
+  "tests_summary": "98/98 зелёные",
+  "progress_pct": 70,
+  "done_count": 7,
   "total_milestones": 10,
   "roles": [
     {
@@ -29,7 +29,7 @@
     {
       "icon": "🎨",
       "name": "ui_designer",
-      "status": "in_progress",
+      "status": "done",
       "focus": "OBJ I/O, SceneDocument, IKEA-UI, деплой jpackage",
       "done_items": [
         "ObjReader (BOM, CRLF, -1, ошибки со строкой) и ObjWriter",
@@ -48,11 +48,13 @@
       "status": "done",
       "focus": "Триангуляция, нормали, Framebuffer, Z-буфер, текстура, свет",
       "done_items": [
-        "Triangle, TriangleMesh, Triangulator (fan) + 13 тестов"
+        "Triangle, TriangleMesh, Triangulator (fan + фикс обхода) — 16 тестов",
+        "Framebuffer, RenderSettings, Texture, Light (7 тестов)",
+        "Rasterizer.fillTriangle с Z-буфером (6 тестов)"
       ],
       "todo_items": [
         "Normals (area-weighted, normalMatrix) + MeshCache + ear clipping",
-        "Framebuffer, Rasterizer, ZBuffer, near-plane clipping (z+w>=0)",
+        "Renderer.render(...) с near-plane clipping (z+w>=0)",
         "Текстуры (1/w UV), свет max(0, dot(n, l)), несколько камер, PerfMain"
       ]
     }
@@ -86,17 +88,17 @@
     {
       "name": "geometry (триангуляция/нормали)",
       "done": true,
-      "note": "Triangulator готов; ждём Normals + MeshCache + ear clipping"
+      "note": "Triangulator + фикс обхода готовы; ждём Normals + MeshCache + ear clipping"
     },
     {
       "name": "render_engine (Framebuffer, Z-буфер)",
-      "done": false,
-      "note": "программный растеризатор, near-plane clip"
+      "done": true,
+      "note": "Framebuffer + RenderSettings + Rasterizer (Z-буфер) готовы; ждём Renderer"
     },
     {
       "name": "Текстуры + освещение",
       "done": false,
-      "note": "1/w UV, нормали, режимы отрисовки"
+      "note": "заготовки Texture/Light есть; ждём 1/w UV, нормали и свет в Renderer"
     },
     {
       "name": "Сборка classpath + GUI↔Renderer",
@@ -132,10 +134,10 @@
       "id": 28,
       "role": "ui_designer",
       "phase": 3,
-      "status": "in_progress",
-      "summary": "Небольшая задача (ветка от origin/dev, например feature/ui-styles-and-obj-tests):",
-      "branch": "",
-      "commit": ""
+      "status": "done",
+      "summary": "Added minimalist floating UI, right dock, quick action, pop-out card, and compact status bar CSS classes to gui.css for light and dark themes, and added 3 edge-case tests to ObjReaderTest (/obj/cube.obj fixture, multiple spaces/tabs, unknown records/blank lines/comments). mvn test passes.",
+      "branch": "feature/ui-styles-and-obj-tests",
+      "commit": "8dae801b8a914d7c3355b3c5825a661f0a58b029"
     },
     {
       "id": 29,
@@ -259,7 +261,7 @@
       "id": "A1",
       "title": "mvn clean test",
       "done": true,
-      "desc": "82/82 тестов зелёные на dev"
+      "desc": "98/98 тестов зелёные на dev"
     },
     {
       "id": "A2",
@@ -271,7 +273,7 @@
       "id": "A3",
       "title": "Рендер куба",
       "done": false,
-      "desc": "Ждёт Framebuffer + ZBuffer"
+      "desc": "Ждёт Renderer.render(...)"
     },
     {
       "id": "A4",
@@ -282,8 +284,8 @@
     {
       "id": "A5",
       "title": "Z-буфер",
-      "done": false,
-      "desc": "Ждёт Rasterizer"
+      "done": true,
+      "desc": "Rasterizer.fillTriangle с Z-буфером готов (6 тестов)"
     },
     {
       "id": "A6",
