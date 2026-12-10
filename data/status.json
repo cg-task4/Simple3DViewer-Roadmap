@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-10 07:04:27",
+  "updated_at": "2026-12-10 13:40:32",
   "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
   "lock_live": false,
   "lock_owner": "",
-  "dev_head": "d095ecb",
+  "dev_head": "5cd532e",
   "main_head": "c978bcc",
   "tests_summary": "82/82 зелёные",
   "progress_pct": 60,
@@ -45,7 +45,7 @@
     {
       "icon": "🖥",
       "name": "renderer_dev",
-      "status": "pending",
+      "status": "done",
       "focus": "Триангуляция, нормали, Framebuffer, Z-буфер, текстура, свет",
       "done_items": [
         "Triangle, TriangleMesh, Triangulator (fan) + 13 тестов"
@@ -177,13 +177,34 @@
       "id": 47,
       "role": "renderer_dev",
       "phase": 2,
-      "status": "pending",
-      "summary": "ЗАДАЧА R2 (альфа) — Framebuffer + RenderSettings",
-      "branch": "",
-      "commit": ""
+      "status": "done",
+      "summary": "R2: добавлены примитивы рендера в com.cgvsu.render_engine без javafx и vecmath. Framebuffer: public final width/height, int[] color, float[] depth (инициализируется +Infinity), clear(argb) заливает цвет и сбрасывает глубину, setPixel/getPixel/getDepth/setDepth не бросают за границами (setPixel и setDepth игнорируются, getPixel возвращает 0, getDepth +Infinity). RenderSettings: wireframe/useTexture/useLighting, fillArgb, backgroundArgb, scale=1f, nullable texture и light. Texture(int[] argb, int width, int height): sample(u, v) с clamp по [0,1] и переворотом v под OBJ. Light(Vector3f position, float ambient, float diffuse) с геттерами. Добавлено 7 тестов JUnit 5 (RenderEngineCoreTest); mvn test: 92/92 зелёные (85 прежних + 7 новых). Изменены только новые файлы пакета render_engine и новый тест; сторонние файлы не тронуты.",
+      "branch": "feature/render-framebuffer-alpha",
+      "commit": "23c22e36bd65aca201745a2ce6cc9f59b369d237"
+    },
+    {
+      "id": 48,
+      "role": "renderer_dev",
+      "phase": 2,
+      "status": "done",
+      "summary": "R3: Rasterizer.fillTriangle в com.cgvsu.render_engine без javafx и vecmath. Покрытие по центру пикселя (x+0.5, y+0.5), барицентрические веса по экранным x,y (работает для обоих направлений обхода), z интерполируется линейно по экрану, пиксель пишется только при z < depth с обновлением глубины. Пиксели вне буфера пропускаются, вырожденный треугольник (нулевая площадь) ничего не рисует, клиппинга, текстур и света нет. Добавлено 6 тестов JUnit 5 (RasterizerTest): покрытие центра и пропуск дальнего угла, ближний перекрывает дальний при любом порядке заливки, дальний не затирает ближний, вырожденный треугольник не меняет буфер, треугольник вне буфера не бросает исключений, частично видимый треугольник заполняет только видимые пиксели. mvn test: 98/98 зелёные (92 прежних + 6 новых). Изменены только новые Rasterizer и RasterizerTest; Framebuffer, RenderSettings, Texture, Light не тронуты.",
+      "branch": "feature/render-rasterizer-alpha",
+      "commit": "edf8115d57781edc2ba99fd8289849148ac6d9de"
     }
   ],
   "recent_commits": [
+    {
+      "hash": "5cd532e",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "Merge remote-tracking branch 'origin/feature/render-framebuffer-alpha' into dev"
+    },
+    {
+      "hash": "23c22e3",
+      "author": "Ar1z0",
+      "date": "2026-12-10",
+      "message": "add framebuffer, render settings, texture and light primitives"
+    },
     {
       "hash": "d095ecb",
       "author": "Ar1z0",
@@ -231,18 +252,6 @@
       "author": "vladi",
       "date": "2026-12-08",
       "message": "add edge-case tests for Transform3f, Camera, and Matrix4f"
-    },
-    {
-      "hash": "f113aed",
-      "author": "vladi",
-      "date": "2026-12-07",
-      "message": "add cube.obj test fixture and update README"
-    },
-    {
-      "hash": "00bd0b4",
-      "author": "vladi",
-      "date": "2026-12-07",
-      "message": "add javafx-maven-plugin to pom.xml"
     }
   ],
   "acceptance": [
