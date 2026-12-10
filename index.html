@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="dark" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <title>SIMPLE3DVIEWER — ROADMAP</title>
 <style>
   @font-face {
@@ -339,9 +342,23 @@ function buildTicker(data) {
     `<span>${esc(base)}</span><span>${esc(base)}</span>`;
 }
 
+async function fetchStatusJson() {
+  const ts = Date.now();
+  const urls = [
+    `https://raw.githubusercontent.com/cg-task4/Simple3DViewer-Roadmap/main/data/status.json?t=${ts}`,
+    `./data/status.json?t=${ts}`,
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) return await res.json();
+    } catch (_) {}
+  }
+  throw new Error("Failed to fetch status.json");
+}
+
 async function load() {
-  const res = await fetch("./data/status.json?t=" + Date.now());
-  const data = await res.json();
+  const data = await fetchStatusJson();
 
   buildTicker(data);
 
@@ -413,6 +430,12 @@ async function load() {
 load().catch(err => {
   document.getElementById("meta-pills").innerHTML =
     `<span class="pill err">ОШИБКА STATUS.JSON: ${esc(err)}</span>`;
+});
+setInterval(() => {
+  if (!document.hidden) load().catch(() => {});
+}, 15000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) load().catch(() => {});
 });
 </script>
 </body>
