@@ -9,365 +9,203 @@
 <meta http-equiv="Expires" content="0" />
 <title>SIMPLE3DVIEWER — ROADMAP</title>
 <style>
-  @font-face {
-    font-family: Tiny5;
-    font-style: normal;
-    font-display: swap;
-    font-weight: 400;
-    src: url(./assets/tiny5-cyrillic.woff2) format("woff2");
-    unicode-range: U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116;
-  }
-  @font-face {
-    font-family: Tiny5;
-    font-style: normal;
-    font-display: swap;
-    font-weight: 400;
-    src: url(./assets/tiny5-latin.woff2) format("woff2");
-  }
-  @font-face {
-    font-family: "Playfair Display";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 900;
-    src: url(./assets/playfair-900.woff2) format("woff2");
-  }
+  @font-face{font-family:Tiny5;font-style:normal;font-display:swap;font-weight:400;src:url(./assets/tiny5-cyrillic.woff2) format("woff2");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116;}
+  @font-face{font-family:Tiny5;font-style:normal;font-display:swap;font-weight:400;src:url(./assets/tiny5-latin.woff2) format("woff2");}
+  @font-face{font-family:"Playfair Display";font-style:normal;font-display:swap;font-weight:900;src:url(./assets/playfair-900.woff2) format("woff2");}
 
-  :root {
-    --c-black: #000;
-    --c-white: #fff;
-    --c-green: #a9ff09;
-    --c-green-deep: #8df401;
-    --c-orange: #dd4000;
-    --c-orange-bright: #ff4b00;
-    --c-pink: #ff00bf;
-    --c-pink-frame: #fc55d5;
-    --c-purple: #8f2cff;
-    --c-purple-bright: #a347ff;
-    --grid: #1c4e22;
-    --font-pixel: "Tiny5", ui-monospace, monospace;
-    --font-display: "Playfair Display", Georgia, serif;
-    --border: 4px;
+  :root{
+    --c-black:#000;--c-white:#fff;
+    --c-green:#a9ff09;--c-green-deep:#8df401;
+    --c-orange:#dd4000;--c-orange-bright:#ff4b00;
+    --c-pink:#ff00bf;--c-pink-frame:#fc55d5;
+    --c-purple:#8f2cff;--c-purple-bright:#a347ff;
+    --font-pixel:"Tiny5",ui-monospace,monospace;
+    --font-display:"Playfair Display",Georgia,serif;
+    --border:4px;
   }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font-pixel);
+    color:var(--c-white);
+    line-height:1.35;
+    padding-bottom:90px;
+    background-color:#08000f;
+    background-image:repeating-conic-gradient(#140022 0% 25%, #000 0% 50%);
+    background-size:44px 44px;
+    cursor:url(./assets/cursor-hand.png) 2 1, auto;
+    overflow-x:hidden;
+  }
+  a{cursor:url(./assets/cursor-palm.png) 46 52, pointer}
+  body.dragging, body.dragging *{cursor:url(./assets/cursor-palm.png) 46 52, grabbing !important}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* ── слои фона ── */
+  .fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+  .fx--scan{background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 2px,transparent 2px 4px)}
+  .fx--glow{background:radial-gradient(circle at 20% 10%,rgba(143,44,255,.35),transparent 45%),radial-gradient(circle at 85% 80%,rgba(255,0,191,.25),transparent 45%)}
+  .fx--noise{opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='0.85' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>")}
+  .toys{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .toy{
+    position:absolute;pointer-events:auto;user-select:none;touch-action:none;
+    font-size:52px;line-height:1;will-change:transform;
+    filter:drop-shadow(4px 4px 0 #000) saturate(1.4) contrast(1.2);
+    transition:filter .15s;
+  }
+  .toy:hover{filter:drop-shadow(4px 4px 0 var(--c-pink)) saturate(2) contrast(1.4)}
+  .toy.pet{filter:drop-shadow(0 0 14px var(--c-pink)) saturate(2.4) brightness(1.3)}
+  .toy.pop{animation:pop .3s ease forwards}
+  @keyframes pop{to{transform:scale(2.2) rotate(60deg);opacity:0}}
+  .heart{position:absolute;pointer-events:none;font-size:22px;color:var(--c-pink);animation:rise .9s ease-out forwards}
+  @keyframes rise{to{transform:translateY(-70px) scale(1.6);opacity:0}}
 
-  html, body { background: var(--c-black); }
+  /* ── тикер ── */
+  .ticker{
+    position:relative;z-index:3;
+    border-top:var(--border) solid var(--c-pink);
+    border-bottom:var(--border) solid var(--c-pink);
+    background:var(--c-green);color:#000;overflow:hidden;white-space:nowrap;
+    font-size:24px;letter-spacing:1px;
+  }
+  .ticker--alt{background:var(--c-orange-bright);border-color:var(--c-purple)}
+  .ticker__track{display:inline-block;padding:3px 0;animation:slide 26s linear infinite}
+  .ticker--alt .ticker__track{animation-duration:19s;animation-direction:reverse}
+  .ticker__track span{padding:0 16px}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-  body {
-    font-family: var(--font-pixel);
-    color: var(--c-white);
-    line-height: 1.45;
-    padding: 0 0 80px;
-    background-color: #0a0010;
-    background-image:
-      repeating-conic-gradient(#12001f 0% 25%, #000 0% 50%);
-    background-size: 48px 48px;
-    background-position: 0 0;
-  }
+  .wrap{position:relative;z-index:3;max-width:1220px;margin:0 auto;padding:22px 14px 0}
 
-  a { color: var(--c-green); }
+  /* ── hero ── */
+  .hero{
+    position:relative;border:var(--border) solid var(--c-purple);background:#0b0014;
+    box-shadow:10px 10px 0 var(--c-pink);padding:30px 22px 24px;margin-bottom:24px;
+  }
+  .hero h1{
+    font-family:var(--font-display);font-size:clamp(44px,9vw,120px);line-height:.82;
+    text-transform:uppercase;letter-spacing:-3px;color:var(--c-green);
+    text-shadow:5px 5px 0 var(--c-orange),-4px -4px 0 var(--c-purple);
+  }
+  .hero .sub{
+    display:inline-block;margin-top:12px;background:var(--c-pink);color:#000;
+    font-size:clamp(18px,3vw,34px);padding:2px 12px;text-transform:uppercase;letter-spacing:2px;
+    transform:rotate(-1.5deg);
+  }
+  .hero .desc{margin-top:14px;font-size:18px;color:#c9b8d8;max-width:70ch}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pill{border:2px solid var(--c-white);padding:3px 9px;font-size:16px;text-transform:uppercase;background:#000}
+  .pill--green{border-color:var(--c-green);color:var(--c-green)}
+  .pill--orange{border-color:var(--c-orange-bright);color:var(--c-orange-bright)}
+  .pill--pink{border-color:var(--c-pink-frame);color:var(--c-pink-frame)}
+  .pill--purple{border-color:var(--c-purple-bright);color:var(--c-purple-bright)}
 
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+  .progress{margin-top:22px}
+  .progress__label{display:flex;justify-content:space-between;align-items:flex-end;font-size:20px}
+  .progress__pct{font-family:var(--font-display);font-size:52px;line-height:1;color:var(--c-green)}
+  .progress__bar{height:28px;border:var(--border) solid var(--c-green);background:#000;margin-top:8px;overflow:hidden}
+  .progress__fill{height:100%;width:0;background-image:repeating-linear-gradient(90deg,var(--c-green) 0 12px,var(--c-green-deep) 12px 24px);transition:width .6s steps(24)}
 
-  /* ── тикер ─────────────────────────────────────────────── */
-  .ticker {
-    border-top: var(--border) solid var(--c-pink);
-    border-bottom: var(--border) solid var(--c-pink);
-    background: var(--c-green);
-    color: #000;
-    overflow: hidden;
-    white-space: nowrap;
-    font-size: 22px;
-    letter-spacing: 1px;
-    margin-bottom: 22px;
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 6px}
+  .btn{
+    font-family:var(--font-pixel);font-size:18px;text-transform:uppercase;letter-spacing:1px;
+    border:var(--border) solid var(--c-green);background:#000;color:var(--c-green);
+    padding:6px 14px;box-shadow:5px 5px 0 var(--c-purple);cursor:url(./assets/cursor-palm.png) 46 52, pointer;
   }
-  .ticker__track {
-    display: inline-block;
-    padding: 4px 0;
-    animation: slide 28s linear infinite;
-  }
-  .ticker__track span { padding: 0 18px; }
-  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .btn:hover{background:var(--c-green);color:#000}
+  .btn--pink{border-color:var(--c-pink);color:var(--c-pink);box-shadow:5px 5px 0 var(--c-orange)}
 
-  /* ── шапка ─────────────────────────────────────────────── */
-  .hero {
-    position: relative;
-    border: var(--border) solid var(--c-purple);
-    background: #0d0016;
-    box-shadow: 8px 8px 0 var(--c-pink);
-    padding: 26px 22px 22px;
-    margin-bottom: 26px;
-    overflow: hidden;
+  /* ── сетки ── */
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .card{border:var(--border) solid var(--c-green);background:#06000c;padding:16px;box-shadow:6px 6px 0 rgba(143,44,255,.6)}
+  .card h3{
+    font-size:26px;text-transform:uppercase;letter-spacing:1px;display:flex;justify-content:space-between;
+    align-items:center;gap:8px;border-bottom:2px dashed var(--c-purple-bright);padding-bottom:6px;margin-bottom:10px;
   }
-  .hero::after {
-    content: "";
-    position: absolute; inset: 0;
-    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 4px);
-    pointer-events: none;
-  }
-  .hero h1 {
-    font-family: var(--font-display);
-    font-size: clamp(38px, 8vw, 92px);
-    line-height: .9;
-    letter-spacing: -2px;
-    text-transform: uppercase;
-    color: var(--c-green);
-    text-shadow: 4px 4px 0 var(--c-orange), -3px -3px 0 var(--c-purple);
-  }
-  .hero h2 {
-    font-size: clamp(18px, 3vw, 30px);
-    color: var(--c-white);
-    background: var(--c-pink);
-    display: inline-block;
-    padding: 2px 10px;
-    margin-top: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .pill {
-    border: 2px solid var(--c-white);
-    padding: 3px 9px;
-    font-size: 15px;
-    text-transform: uppercase;
-    background: #000;
-  }
-  .pill--green { border-color: var(--c-green); color: var(--c-green); }
-  .pill--orange { border-color: var(--c-orange-bright); color: var(--c-orange-bright); }
-  .pill--pink { border-color: var(--c-pink-frame); color: var(--c-pink-frame); }
-  .pill--purple { border-color: var(--c-purple-bright); color: var(--c-purple-bright); }
+  .card p.focus{font-size:16px;color:#b9a9c9;margin-bottom:10px}
+  ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+  li{font-size:16px;color:#cbbfd8}
+  li.ok{color:var(--c-green)}
+  li.todo{color:var(--c-orange-bright)}
 
-  /* ── прогресс ──────────────────────────────────────────── */
-  .progress { margin-top: 22px; }
-  .progress__label { display: flex; justify-content: space-between; align-items: flex-end; font-size: 18px; }
-  .progress__pct { font-family: var(--font-display); font-size: 46px; line-height: 1; color: var(--c-green); }
-  .progress__bar {
-    height: 26px;
-    border: var(--border) solid var(--c-green);
-    background: #000;
-    margin-top: 8px;
-    overflow: hidden;
-  }
-  .progress__fill {
-    height: 100%;
-    width: 0;
-    background-image: repeating-linear-gradient(90deg, var(--c-green) 0 12px, var(--c-green-deep) 12px 24px);
-    transition: width .5s steps(20);
-  }
+  .badge{font-size:14px;padding:2px 8px;border:2px solid currentColor;text-transform:uppercase;white-space:nowrap}
+  .b-done{color:var(--c-green)}.b-prog{color:var(--c-purple-bright)}.b-pend{color:var(--c-orange-bright)}.b-err{color:var(--c-pink)}
 
-  /* ── сетки и карточки ──────────────────────────────────── */
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .sec{font-family:var(--font-display);font-size:clamp(28px,4.5vw,52px);text-transform:uppercase;letter-spacing:-1px;margin:34px 0 14px;text-shadow:3px 3px 0 var(--c-purple)}
+  .sec span{color:var(--c-green)}
 
-  .card {
-    border: var(--border) solid var(--c-green);
-    background: #06000c;
-    padding: 16px;
-    box-shadow: 6px 6px 0 rgba(143, 44, 255, .55);
-  }
-  .card h3 {
-    font-size: 24px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 2px dashed var(--c-purple-bright);
-    padding-bottom: 6px;
-    margin-bottom: 10px;
-  }
-  .card p.focus { font-size: 15px; color: #b9a9c9; margin-bottom: 10px; }
+  .milestones{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+  .ms{border:2px solid var(--c-purple);background:#08000f;padding:10px 12px;font-size:16px;display:flex;gap:8px;align-items:flex-start}
+  .ms.done{border-color:var(--c-green);background:#040d00}
+  .ms .note{font-size:14px;color:#9a8aa8}
 
-  ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-  li { font-size: 15px; color: #cbbfd8; }
-  li.ok { color: var(--c-green); }
-  li.todo { color: var(--c-orange-bright); }
+  table{width:100%;border-collapse:collapse;background:#06000c;border:var(--border) solid var(--c-orange-bright);font-size:16px}
+  th,td{padding:8px 10px;border-bottom:2px solid #2a1a3a;text-align:left;vertical-align:top}
+  th{background:var(--c-orange-bright);color:#000;text-transform:uppercase;font-size:15px;letter-spacing:1px}
+  tr:last-child td{border-bottom:none}
+  code{font-family:var(--font-pixel);background:#17002a;color:var(--c-green);padding:0 4px}
 
-  .badge {
-    font-size: 13px;
-    padding: 2px 8px;
-    border: 2px solid currentColor;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .b-done { color: var(--c-green); }
-  .b-prog { color: var(--c-purple-bright); }
-  .b-pend { color: var(--c-orange-bright); }
-  .b-err  { color: var(--c-pink); }
+  .count{display:inline-block;font-family:var(--font-display);font-size:clamp(32px,6vw,64px);color:var(--c-orange-bright);border:var(--border) solid var(--c-orange-bright);padding:2px 16px;background:#000;text-shadow:3px 3px 0 var(--c-pink);margin-bottom:14px}
 
-  /* ── секции ────────────────────────────────────────────── */
-  .sec {
-    font-family: var(--font-display);
-    font-size: clamp(26px, 4vw, 44px);
-    text-transform: uppercase;
-    letter-spacing: -1px;
-    margin: 34px 0 14px;
-    color: var(--c-white);
-    text-shadow: 3px 3px 0 var(--c-purple);
-  }
-  .sec span { color: var(--c-green); }
+  .terminal{border:var(--border) solid var(--c-purple-bright);background:#000;padding:12px 14px;font-size:16px;color:var(--c-green);height:150px;overflow:hidden}
+  .terminal div{white-space:pre-wrap}
+  .terminal b{color:var(--c-pink)}
 
-  .milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-  .ms {
-    border: 2px solid var(--c-purple);
-    background: #08000f;
-    padding: 10px 12px;
-    font-size: 15px;
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-  }
-  .ms.done { border-color: var(--c-green); background: #040d00; }
-  .ms .note { font-size: 13px; color: #9a8aa8; }
+  .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .links a{border:var(--border) solid var(--c-green);background:#000;color:var(--c-green);text-decoration:none;padding:8px 18px;font-size:20px;text-transform:uppercase;letter-spacing:1px;box-shadow:5px 5px 0 var(--c-purple)}
+  .links a:hover{background:var(--c-green);color:#000}
 
-  table { width: 100%; border-collapse: collapse; background: #06000c; border: var(--border) solid var(--c-orange-bright); font-size: 15px; }
-  th, td { padding: 8px 10px; border-bottom: 2px solid #2a1a3a; text-align: left; vertical-align: top; }
-  th { background: var(--c-orange-bright); color: #000; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; }
-  tr:last-child td { border-bottom: none; }
-  code { font-family: var(--font-pixel); background: #17002a; color: var(--c-green); padding: 0 4px; }
-
-  .count {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-size: clamp(30px, 6vw, 62px);
-    color: var(--c-orange-bright);
-    border: var(--border) solid var(--c-orange-bright);
-    padding: 2px 16px;
-    background: #000;
-    text-shadow: 3px 3px 0 var(--c-pink);
-    margin-bottom: 14px;
-  }
-
-  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-  .links a {
-    border: var(--border) solid var(--c-green);
-    background: #000;
-    color: var(--c-green);
-    text-decoration: none;
-    padding: 8px 18px;
-    font-size: 20px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    box-shadow: 5px 5px 0 var(--c-purple);
-  }
-  .links a:hover { background: var(--c-green); color: #000; }
-
-  footer {
-    margin-top: 36px;
-    border-top: var(--border) dashed var(--c-pink);
-    padding-top: 12px;
-    font-size: 14px;
-    color: #9a8aa8;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .err { color: var(--c-pink); font-size: 18px; }
+  .sticker{position:fixed;z-index:2;width:120px;pointer-events:none;filter:drop-shadow(6px 6px 0 #000);opacity:.95}
+  .sticker--1{right:8px;top:120px;transform:rotate(9deg)}
+  .sticker--2{left:6px;bottom:90px;width:90px;transform:rotate(-12deg) scaleX(-1)}
 
   /* ── рекламный баннер справа ───────────────────────────── */
-  .ad-side {
-    position: fixed;
-    right: 18px;
-    top: 86px;
-    width: 248px;
-    z-index: 50;
-    border: var(--border) solid var(--c-orange);
-    background: #100018;
-    box-shadow: 7px 7px 0 var(--c-pink);
-    padding: 12px;
-    color: var(--c-white);
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    transition: transform .12s ease, box-shadow .12s ease;
+  .ad-side{
+    position:fixed;right:18px;top:86px;width:248px;z-index:50;
+    border:var(--border) solid var(--c-orange);background:#100018;
+    box-shadow:7px 7px 0 var(--c-pink);padding:12px;color:var(--c-white);
+    text-decoration:none;display:flex;flex-direction:column;gap:9px;
+    transition:transform .12s ease, box-shadow .12s ease;
   }
-  .ad-side:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 9px 9px 0 var(--c-green);
-  }
-  .ad-side__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    letter-spacing: 1px;
-    color: var(--c-orange);
-    text-transform: uppercase;
-  }
-  .ad-side__close {
-    background: transparent;
-    border: 1px solid var(--c-purple);
-    color: var(--c-white);
-    font-family: inherit;
-    font-size: 11px;
-    line-height: 1;
-    padding: 2px 5px;
-    cursor: pointer;
-  }
-  .ad-side__close:hover { background: var(--c-pink); border-color: var(--c-pink); }
-  .ad-side__img {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border: 2px solid var(--c-purple);
-    display: block;
-    background: #000;
-  }
-  .ad-side__title {
-    font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 1.05;
-    color: var(--c-green);
-    text-transform: uppercase;
-  }
-  .ad-side__desc {
-    font-size: 13px;
-    line-height: 1.3;
-    color: #d6c8e0;
-  }
-  .ad-side__cta {
-    display: block;
-    text-align: center;
-    background: var(--c-green);
-    color: #000;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 1px;
-    padding: 8px 10px;
-    border: 2px solid #000;
-    box-shadow: 3px 3px 0 var(--c-purple);
-    text-transform: uppercase;
-  }
-  @media (min-width: 1280px) and (max-width: 1720px) {
-    .wrap { margin-right: 280px; margin-left: auto; }
-  }
-  @media (max-width: 1279px) {
-    .ad-side {
-      position: static;
-      width: 100%;
-      max-width: 1180px;
-      margin: 22px auto 0;
-    }
+  .ad-side:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--c-green)}
+  .ad-side__top{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:1px;color:var(--c-orange);text-transform:uppercase}
+  .ad-side__close{background:transparent;border:1px solid var(--c-purple);color:var(--c-white);font-family:inherit;font-size:11px;line-height:1;padding:2px 5px;cursor:pointer}
+  .ad-side__close:hover{background:var(--c-pink);border-color:var(--c-pink)}
+  .ad-side__img{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--c-purple);display:block;background:#000}
+  .ad-side__title{font-family:var(--font-display);font-size:18px;line-height:1.05;color:var(--c-green);text-transform:uppercase}
+  .ad-side__desc{font-size:13px;line-height:1.3;color:#d6c8e0}
+  .ad-side__cta{display:block;text-align:center;background:var(--c-green);color:#000;font-weight:700;font-size:14px;letter-spacing:1px;padding:8px 10px;border:2px solid #000;box-shadow:3px 3px 0 var(--c-purple);text-transform:uppercase}
+  @media (min-width:1280px) and (max-width:1720px){.wrap{margin-right:280px;margin-left:auto}}
+  @media (max-width:1279px){.ad-side{position:static;width:100%;max-width:1180px;margin:22px auto 0}}
+
+  footer{margin-top:36px;border-top:var(--border) dashed var(--c-pink);padding-top:12px;font-size:15px;color:#9a8aa8;text-transform:uppercase;letter-spacing:1px}
+  .err{color:var(--c-pink);font-size:18px}
+
+  @media (max-width:720px){
+    .toy{font-size:38px}
+    .sticker{display:none}
   }
 </style>
 </head>
 <body>
+<div class="fx fx--glow"></div>
+<div class="fx fx--scan"></div>
+<div class="fx fx--noise"></div>
+<div class="toys" id="toys"></div>
 
-<div class="ticker">
-  <div class="ticker__track" id="ticker-track"></div>
-</div>
+<div class="ticker"><div class="ticker__track" id="ticker-top"></div></div>
 
 <div class="wrap">
   <header class="hero">
     <h1>SIMPLE3D<br />VIEWER</h1>
-    <h2>ROADMAP // DEV BUILD</h2>
+    <div class="sub">ROADMAP // DEV BUILD</div>
+    <p class="desc">Живой роудмап курсового по компьютерной графике. Тяни черепа, крути их колёсиком, погладь — они ответят.</p>
     <div class="pills" id="meta-pills"><span class="pill">ЗАГРУЗКА…</span></div>
     <div class="progress">
-      <div class="progress__label">
-        <span>ГОТОВНОСТЬ ПРОЕКТА</span>
-        <span class="progress__pct" id="progress-pct">0%</span>
-      </div>
+      <div class="progress__label"><span>ГОТОВНОСТЬ ПРОЕКТА</span><span class="progress__pct" id="progress-pct">0%</span></div>
       <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btn-add">+ ОБЪЕКТ</button>
+      <button class="btn btn--pink" id="btn-burst">РАЗБРОСАТЬ</button>
+      <button class="btn" id="btn-pet">ПОГЛАДИТЬ ВСЁ</button>
     </div>
   </header>
 
@@ -377,11 +215,9 @@
   <div class="milestones" id="milestones-grid"></div>
 
   <div class="sec">ОЧЕРЕДЬ ЗАДАЧ <span>// SUPABASE</span></div>
-  <div style="overflow-x:auto;">
+  <div style="overflow-x:auto">
     <table>
-      <thead>
-        <tr><th>ID</th><th>РОЛЬ</th><th>ФАЗА</th><th>СТАТУС</th><th>ОПИСАНИЕ</th><th>ВЕТКА / КОММИТ</th></tr>
-      </thead>
+      <thead><tr><th>ID</th><th>РОЛЬ</th><th>ФАЗА</th><th>СТАТУС</th><th>ОПИСАНИЕ</th><th>ВЕТКА / КОММИТ</th></tr></thead>
       <tbody id="tasks-body"></tbody>
     </table>
   </div>
@@ -392,6 +228,9 @@
 
   <div class="sec">МАТРИЦА ПРИЁМКИ <span>A1–A20</span></div>
   <div class="milestones" id="acceptance-grid"></div>
+
+  <div class="sec">ТЕРМИНАЛ <span>ORCHESTRATOR</span></div>
+  <div class="terminal" id="terminal"></div>
 
   <div class="links">
     <a href="https://github.com/cg-task4/Simple3DViewer" target="_blank" rel="noopener">GITHUB / PROJECT</a>
@@ -413,128 +252,238 @@
   <span class="ad-side__cta">ИГРАТЬ →</span>
 </a>
 
+<div class="ticker ticker--alt"><div class="ticker__track" id="ticker-bottom"></div></div>
+<img class="sticker sticker--1" src="./assets/sticker.avif" alt="" />
+<img class="sticker sticker--2" src="./assets/os-windows.png" alt="" />
+
 <script>
-const STATUS_MAP = {
-  done: ["ГОТОВО", "b-done"],
-  in_progress: ["В РАБОТЕ", "b-prog"],
-  pending: ["ОЖИДАЕТ", "b-pend"],
-  error: ["ОТМЕНЕНА", "b-err"],
-};
+const STATUS_MAP={done:["ГОТОВО","b-done"],in_progress:["В РАБОТЕ","b-prog"],pending:["ОЖИДАЕТ","b-pend"],error:["ОТМЕНЕНА","b-err"]};
 
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
+function esc(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function buildTicker(data) {
-  const base = [
-    "SIMPLE3DVIEWER",
-    "ROADMAP",
-    "DEV " + (data.dev_head || "?"),
-    "TESTS " + (data.tests_summary || "?"),
-    "PROGRESS " + data.progress_pct + "%",
-    "FREE * FREE * FREE",
+/* ── игрушки: тянуть / крутить / гладить ───────────────── */
+const GLYPHS=["☠","👁","💿","★","🦷","👽","🧠","🕹","💾","⚙","🩻","🔮"];
+const toysEl=document.getElementById("toys");
+const toys=[];
+
+function spawnToy(x,y){
+  const el=document.createElement("div");
+  el.className="toy";
+  el.textContent=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+  if(Math.random()<0.25) el.style.color=["#a9ff09","#ff00bf","#ff4b00","#a347ff"][Math.floor(Math.random()*4)];
+  toysEl.appendChild(el);
+  const t={
+    el,
+    x:x??Math.random()*innerWidth,
+    y:y??Math.random()*(innerHeight-120),
+    vx:(Math.random()-.5)*.6,
+    vy:(Math.random()-.5)*.6,
+    rot:Math.random()*360,
+    vr:(Math.random()-.5)*.8,
+    scale:1,
+    pet:0,
+    drag:false
+  };
+  el.style.fontSize=(34+Math.random()*34)+"px";
+  toys.push(t);
+  el.addEventListener("pointerdown",e=>startDrag(t,e));
+  el.addEventListener("pointerenter",()=>petToy(t));
+  el.addEventListener("dblclick",()=>popToy(t));
+  return t;
+}
+
+let active=null,lastX=0,lastY=0;
+
+function startDrag(t,e){
+  t.drag=true;active=t;
+  t.el.setPointerCapture(e.pointerId);
+  lastX=e.clientX;lastY=e.clientY;
+  t.vx=0;t.vy=0;
+  document.body.classList.add("dragging");
+  e.preventDefault();
+}
+addEventListener("pointermove",e=>{
+  if(!active) return;
+  const dx=e.clientX-lastX, dy=e.clientY-lastY;
+  active.x+=dx; active.y+=dy;
+  active.vx=dx; active.vy=dy;
+  lastX=e.clientX;lastY=e.clientY;
+});
+addEventListener("pointerup",()=>{
+  if(active){
+    active.drag=false;
+    active.vx*=0.9; active.vy*=0.9;
+    active=null;
+    document.body.classList.remove("dragging");
+  }
+});
+addEventListener("wheel",e=>{
+  const target=e.target.closest(".toy");
+  if(!target) return;
+  const t=toys.find(o=>o.el===target);
+  if(!t) return;
+  t.vr += (e.deltaY>0?1:-1)*3.5;
+  e.preventDefault();
+},{passive:false});
+
+function petToy(t){
+  t.pet=1;
+  t.el.classList.add("pet");
+  setTimeout(()=>{t.pet=0;t.el.classList.remove("pet")},400);
+  if(Math.random()<0.6){
+    const h=document.createElement("div");
+    h.className="heart";h.textContent="♥";
+    h.style.left=t.x+"px";h.style.top=t.y+"px";
+    toysEl.appendChild(h);
+    setTimeout(()=>h.remove(),900);
+  }
+}
+
+function popToy(t){
+  t.el.classList.add("pop");
+  setTimeout(()=>{
+    t.el.remove();
+    const i=toys.indexOf(t);
+    if(i>=0) toys.splice(i,1);
+    spawnToy();
+  },300);
+}
+
+function tick(){
+  for(const t of toys){
+    if(!t.drag){
+      t.x+=t.vx; t.y+=t.vy;
+      t.vx*=0.992; t.vy*=0.992;
+      if(Math.abs(t.vx)<0.01) t.vx+= (Math.random()-.5)*0.05;
+      if(Math.abs(t.vy)<0.01) t.vy+= (Math.random()-.5)*0.05;
+      if(t.x<0||t.x>innerWidth-40) t.vx*=-1;
+      if(t.y<70||t.y>innerHeight-70) t.vy*=-1;
+      t.x=Math.max(0,Math.min(innerWidth-40,t.x));
+      t.y=Math.max(70,Math.min(innerHeight-70,t.y));
+    }
+    t.rot+=t.vr;
+    t.vr*=0.995;
+    const s=t.pet?1.25:1;
+    t.el.style.transform=`translate(${t.x}px,${t.y}px) rotate(${t.rot}deg) scale(${s})`;
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("btn-add").addEventListener("click",()=>spawnToy(innerWidth/2,innerHeight/2));
+document.getElementById("btn-burst").addEventListener("click",()=>{
+  for(const t of toys){t.vx=(Math.random()-.5)*18;t.vy=(Math.random()-.5)*18;t.vr=(Math.random()-.5)*20;}
+});
+document.getElementById("btn-pet").addEventListener("click",()=>{for(const t of toys)petToy(t);});
+
+for(let i=0;i<16;i++) spawnToy();
+tick();
+
+/* ── тикеры ───────────────────────────────────────────── */
+function buildTickers(data){
+  const top=[
+    "SIMPLE3DVIEWER","ROADMAP","DEV "+(data.dev_head||"?"),
+    "TESTS "+(data.tests_summary||"?"),"PROGRESS "+data.progress_pct+"%",
+    "ТЯНИ * КРУТИ * ГЛАДЬ"
   ].join(" ★ ");
-  document.getElementById("ticker-track").innerHTML =
-    `<span>${esc(base)}</span><span>${esc(base)}</span>`;
+  const bottom=[
+    "FREE ★ FREE ★ FREE","SIMPLE3DVIEWER","CG TASK4",
+    "m32 = -1","FOV = 2*atan(1/f)","DEMO MODE","НЕ ТРОГАЙ MAIN"
+  ].join(" ☠ ");
+  document.getElementById("ticker-top").innerHTML=`<span>${esc(top)}</span><span>${esc(top)}</span>`;
+  document.getElementById("ticker-bottom").innerHTML=`<span>${esc(bottom)}</span><span>${esc(bottom)}</span>`;
 }
 
-async function fetchStatusJson() {
-  const ts = Date.now();
-  const urls = [
+/* ── терминал ─────────────────────────────────────────── */
+const TERM=[
+  "> git log --oneline origin/dev",
+  "> mvn test",
+  "> hub_check_tasks(987c834a)",
+  "> queue_next.py",
+  "> roadmap_sync.py --push"
+];
+function typeTerminal(){
+  const box=document.getElementById("terminal");
+  let i=0;
+  setInterval(()=>{
+    const line=document.createElement("div");
+    line.textContent=TERM[i%TERM.length];
+    if(Math.random()<0.35) line.innerHTML+=" <b>OK</b>";
+    box.appendChild(line);
+    if(box.children.length>7) box.firstChild.remove();
+    i++;
+  },1400);
+}
+
+/* ── данные ───────────────────────────────────────────── */
+async function fetchStatusJson(){
+  const ts=Date.now();
+  const urls=[
     `https://raw.githubusercontent.com/cg-task4/Simple3DViewer-Roadmap/main/data/status.json?t=${ts}`,
     `./data/status.json?t=${ts}`,
   ];
-  for (const url of urls) {
-    try {
-      const res = await fetch(url, { cache: "no-store" });
-      if (res.ok) return await res.json();
-    } catch (_) {}
+  for(const url of urls){
+    try{
+      const res=await fetch(url,{cache:"no-store"});
+      if(res.ok) return await res.json();
+    }catch(_){}
   }
   throw new Error("Failed to fetch status.json");
 }
 
-async function load() {
-  const data = await fetchStatusJson();
+async function load(){
+  const data=await fetchStatusJson();
+  buildTickers(data);
+  typeTerminal();
 
-  buildTicker(data);
-
-  const lockTxt = data.lock_live ? `ЛОК: ${esc(data.lock_owner)}` : "ЛОК СВОБОДЕН";
-  document.getElementById("meta-pills").innerHTML = `
+  const lockTxt=data.lock_live?`ЛОК: ${esc(data.lock_owner)}`:"ЛОК СВОБОДЕН";
+  document.getElementById("meta-pills").innerHTML=`
     <span class="pill pill--pink">${lockTxt}</span>
     <span class="pill pill--green">DEV @ ${esc(data.dev_head)}</span>
     <span class="pill pill--orange">ТЕСТЫ: ${esc(data.tests_summary)}</span>
-    <span class="pill pill--purple">SESSION ${esc((data.session_id || "").slice(0, 8))}</span>
-  `;
+    <span class="pill pill--purple">SESSION ${esc((data.session_id||"").slice(0,8))}</span>`;
 
-  document.getElementById("progress-pct").textContent =
-    `${data.progress_pct}% (${data.done_count}/${data.total_milestones})`;
-  document.getElementById("progress-fill").style.width = `${data.progress_pct}%`;
+  document.getElementById("progress-pct").textContent=`${data.progress_pct}% (${data.done_count}/${data.total_milestones})`;
+  document.getElementById("progress-fill").style.width=`${data.progress_pct}%`;
 
-  document.getElementById("roles-grid").innerHTML = (data.roles || []).map(r => {
-    const [stLabel, cls] = STATUS_MAP[r.status] || [r.status, "b-pend"];
-    const doneLi = (r.done_items || []).map(x => `<li class="ok">+ ${esc(x)}</li>`).join("");
-    const todoLi = (r.todo_items || []).map(x => `<li class="todo">> ${esc(x)}</li>`).join("");
-    return `
-      <div class="card">
-        <h3><span>${esc(r.icon)} ${esc(r.name)}</span><span class="badge ${cls}">${stLabel}</span></h3>
-        <p class="focus">${esc(r.focus)}</p>
-        <ul>${doneLi}${todoLi}</ul>
-      </div>
-    `;
+  document.getElementById("roles-grid").innerHTML=(data.roles||[]).map(r=>{
+    const [stLabel,cls]=STATUS_MAP[r.status]||[r.status,"b-pend"];
+    const done=(r.done_items||[]).map(x=>`<li class="ok">+ ${esc(x)}</li>`).join("");
+    const todo=(r.todo_items||[]).map(x=>`<li class="todo">&gt; ${esc(x)}</li>`).join("");
+    return `<div class="card"><h3><span>${esc(r.icon)} ${esc(r.name)}</span><span class="badge ${cls}">${stLabel}</span></h3>
+      <p class="focus">${esc(r.focus)}</p><ul>${done}${todo}</ul></div>`;
   }).join("");
 
-  document.getElementById("milestones-grid").innerHTML = (data.milestones || []).map(m => `
-    <div class="ms ${m.done ? "done" : ""}">
-      <span>${m.done ? "[X]" : "[ ]"}</span>
-      <div><strong>${esc(m.name)}</strong><div class="note">${esc(m.note || "")}</div></div>
-    </div>
-  `).join("");
+  document.getElementById("milestones-grid").innerHTML=(data.milestones||[]).map(m=>`
+    <div class="ms ${m.done?"done":""}"><span>${m.done?"[X]":"[ ]"}</span>
+    <div><strong>${esc(m.name)}</strong><div class="note">${esc(m.note||"")}</div></div></div>`).join("");
 
-  document.getElementById("tasks-body").innerHTML = (data.tasks || []).map(t => {
-    const [stLabel, cls] = STATUS_MAP[t.status] || [t.status, "b-pend"];
-    const ref = t.branch ? `<code>${esc(t.branch)}</code> ${t.commit ? `(${esc(String(t.commit).slice(0, 7))})` : ""}` : "—";
-    return `
-      <tr>
-        <td>#${esc(t.id)}</td>
-        <td><code>${esc(t.role)}</code></td>
-        <td>${esc(t.phase)}</td>
-        <td><span class="badge ${cls}">${stLabel}</span></td>
-        <td>${esc(t.summary)}</td>
-        <td>${ref}</td>
-      </tr>
-    `;
+  document.getElementById("tasks-body").innerHTML=(data.tasks||[]).map(t=>{
+    const [stLabel,cls]=STATUS_MAP[t.status]||[t.status,"b-pend"];
+    const ref=t.branch?`<code>${esc(t.branch)}</code> ${t.commit?`(${esc(String(t.commit).slice(0,7))})`:""}`:"—";
+    return `<tr><td>#${esc(t.id)}</td><td><code>${esc(t.role)}</code></td><td>${esc(t.phase)}</td>
+      <td><span class="badge ${cls}">${stLabel}</span></td><td>${esc(t.summary)}</td><td>${ref}</td></tr>`;
   }).join("");
 
-  const commits = data.recent_commits || [];
-  document.getElementById("commit-count").textContent =
-    `ЗАКОММИЧЕНО: ${data.recent_commits_total ?? commits.length}`;
-  document.getElementById("commits-list").innerHTML = commits.map(c =>
-    `<li><code>${esc(c.hash)}</code> ${esc(c.message)} <span style="color:#9a8aa8">(${esc(c.author)}, ${esc(c.date)})</span></li>`
-  ).join("");
+  const commits=data.recent_commits||[];
+  document.getElementById("commit-count").textContent=`ЗАКОММИЧЕНО: ${data.recent_commits_total??commits.length}`;
+  document.getElementById("commits-list").innerHTML=commits.map(c=>
+    `<li><code>${esc(c.hash)}</code> ${esc(c.message)} <span style="color:#9a8aa8">(${esc(c.author)}, ${esc(c.date)})</span></li>`).join("");
 
-  document.getElementById("acceptance-grid").innerHTML = (data.acceptance || []).map(a => `
-    <div class="ms ${a.done ? "done" : ""}">
-      <span>${a.done ? "[X]" : "[ ]"}</span>
-      <div><strong>${esc(a.id)}: ${esc(a.title)}</strong><div class="note">${esc(a.desc)}</div></div>
-    </div>
-  `).join("");
+  document.getElementById("acceptance-grid").innerHTML=(data.acceptance||[]).map(a=>`
+    <div class="ms ${a.done?"done":""}"><span>${a.done?"[X]":"[ ]"}</span>
+    <div><strong>${esc(a.id)}: ${esc(a.title)}</strong><div class="note">${esc(a.desc)}</div></div></div>`).join("");
 
-  document.getElementById("footer-info").textContent =
-    `ОБНОВЛЕНО: ${data.updated_at} // ИСТОЧНИК: SUPABASE + ORIGIN/DEV`;
+  document.getElementById("footer-info").textContent=`ОБНОВЛЕНО: ${data.updated_at} // ИСТОЧНИК: SUPABASE + ORIGIN/DEV`;
 }
 
-load().catch(err => {
-  document.getElementById("meta-pills").innerHTML =
-    `<span class="pill err">ОШИБКА STATUS.JSON: ${esc(err)}</span>`;
+load().catch(err=>{
+  document.getElementById("meta-pills").innerHTML=`<span class="pill err">ОШИБКА STATUS.JSON: ${esc(err)}</span>`;
+  typeTerminal();
 });
-setInterval(() => {
-  if (!document.hidden) load().catch(() => {});
-}, 15000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) load().catch(() => {});
-});
+setInterval(()=>{ if(!document.hidden) load().catch(()=>{}); },15000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().catch(()=>{}); });
 </script>
 </body>
 </html>
