@@ -262,6 +262,93 @@
     letter-spacing: 1px;
   }
   .err { color: var(--c-pink); font-size: 18px; }
+
+  /* ── рекламный баннер справа ───────────────────────────── */
+  .ad-side {
+    position: fixed;
+    right: 18px;
+    top: 86px;
+    width: 248px;
+    z-index: 50;
+    border: var(--border) solid var(--c-orange);
+    background: #100018;
+    box-shadow: 7px 7px 0 var(--c-pink);
+    padding: 12px;
+    color: var(--c-white);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .ad-side:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 9px 9px 0 var(--c-green);
+  }
+  .ad-side__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--c-orange);
+    text-transform: uppercase;
+  }
+  .ad-side__close {
+    background: transparent;
+    border: 1px solid var(--c-purple);
+    color: var(--c-white);
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px 5px;
+    cursor: pointer;
+  }
+  .ad-side__close:hover { background: var(--c-pink); border-color: var(--c-pink); }
+  .ad-side__img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 2px solid var(--c-purple);
+    display: block;
+    background: #000;
+  }
+  .ad-side__title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.05;
+    color: var(--c-green);
+    text-transform: uppercase;
+  }
+  .ad-side__desc {
+    font-size: 13px;
+    line-height: 1.3;
+    color: #d6c8e0;
+  }
+  .ad-side__cta {
+    display: block;
+    text-align: center;
+    background: var(--c-green);
+    color: #000;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 8px 10px;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 var(--c-purple);
+    text-transform: uppercase;
+  }
+  @media (min-width: 1280px) and (max-width: 1720px) {
+    .wrap { margin-right: 280px; margin-left: auto; }
+  }
+  @media (max-width: 1279px) {
+    .ad-side {
+      position: static;
+      width: 100%;
+      max-width: 1180px;
+      margin: 22px auto 0;
+    }
+  }
 </style>
 </head>
 <body>
@@ -314,6 +401,17 @@
 
   <footer id="footer-info">ОБНОВЛЯЕТСЯ ОРКЕСТРАТОРАМИ ЧЕРЕЗ roadmap_sync.py</footer>
 </div>
+
+<a class="ad-side" id="ad-side" href="https://yandex.ru/games/app/591271?draft=true&lang=ru" target="_blank" rel="noopener">
+  <div class="ad-side__top">
+    <span>РЕКЛАМА // ЯНДЕКС ИГРЫ</span>
+    <button class="ad-side__close" type="button" title="Скрыть" onclick="event.preventDefault();event.stopPropagation();document.getElementById('ad-side').style.display='none';">✕</button>
+  </div>
+  <img class="ad-side__img" src="https://static.games.yandex.net/opengraph/44ab8f6b731c8521a83e2f713f9b5e52fa81cf07c5f495a9070937903b6c32b7.png?v=1796860800000" alt="67 Кликер: Эволюция" />
+  <div class="ad-side__title">67 КЛИКЕР: ЭВОЛЮЦИЯ</div>
+  <div class="ad-side__desc">Мини-игры, примеры, бои и престиж. Тапай, улучшай, побеждай!</div>
+  <span class="ad-side__cta">ИГРАТЬ →</span>
+</a>
 
 <script>
 const STATUS_MAP = {
