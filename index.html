@@ -271,60 +271,11 @@
     background: rgba(57, 255, 20, 0.12);
     color: var(--c-green);
   }
-  .player-launcher {
-    position: fixed;
-    left: 16px;
-    top: 54px;
-    z-index: 60;
-    background: #100018;
-    border: 2px solid var(--c-green);
-    color: var(--c-green);
-    font-family: inherit;
-    font-size: 12px;
-    letter-spacing: 1px;
-    padding: 7px 11px;
-    cursor: pointer;
-    box-shadow: 4px 4px 0 var(--c-purple);
-    text-transform: uppercase;
+  @media (min-width: 1280px) and (max-width: 1760px) {
+    .wrap { margin-left: 288px; margin-right: 280px; max-width: none; }
   }
-  .player-launcher:hover { background: var(--c-green); color: #000; }
-  .player-side { display: none; max-height: calc(100vh - 70px); overflow-y: auto; }
-  .player-side.open { display: flex; }
-  #bg, .fx, #toys, .ad-side { display: none; }
-  body.fun-on #bg, body.fun-on .fx, body.fun-on #toys { display: block; }
-  .ad-side.open { display: flex; }
-  .fun-box {
-    border-top: 2px dashed var(--c-purple);
-    padding-top: 8px;
-    margin-top: 2px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .fun-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .fun-controls {
-    display: none;
-    flex-direction: column;
-    gap: 6px;
-    border: 1px solid #2c1440;
-    background: #07000c;
-    padding: 8px;
-    font-size: 11px;
-  }
-  .fun-controls.open { display: flex; }
-  .fun-controls label {
-    display: flex;
-    justify-content: space-between;
-    color: #d6c8e0;
-  }
-  .fun-controls .player-btn { font-size: 11px; padding: 5px 4px; }
   @media (max-width: 1279px) {
-    .player-launcher { position: static; display: inline-block; margin: 10px 14px 0; }
-    .player-side.open, .ad-side.open {
+    .player-side, .ad-side {
       position: static;
       width: 100%;
       max-width: 1180px;
@@ -342,12 +293,10 @@
 
 <div class="ticker"><div class="ticker__track" id="ticker-top"></div></div>
 
-<button class="player-launcher" id="pl-toggle" type="button">🥚 ПАСХАЛКИ</button>
-
 <aside class="player-side" id="player-side">
-  <div class="player-side__top" id="pl-drag" title="Потяни, чтобы переместить пасхалки">
+  <div class="player-side__top" id="pl-drag" title="Потяни, чтобы переместить плеер">
     <span>⠿ AUDIO // ONDA ANDAR</span>
-    <button class="ad-side__close" id="pl-hide" type="button" title="Свернуть">✕</button>
+    <span id="pl-badge">SHUFFLE</span>
   </div>
   <canvas id="pl-viz" width="232" height="92"></canvas>
   <div class="player-side__now">
@@ -368,40 +317,46 @@
     <span>🔊</span>
     <input id="pl-vol" type="range" min="0" max="1" step="0.02" value="0.65" />
   </div>
-  <div class="fun-box">
-    <div class="fun-row">
-      <button class="player-btn" id="btn-fun-mode" type="button">ФАН: ВЫКЛ</button>
-      <button class="player-btn" id="btn-ad-mode" type="button">БАННЕР: ВЫКЛ</button>
-    </div>
-    <div class="fun-controls" id="fun-controls">
-      <label>ГЛИТЧ <span id="glitch-val">0</span>px</label>
-      <input type="range" id="glitch" min="0" max="14" value="0" />
-      <label>ОБЪЕКТОВ: <span id="toy-count">0</span> <span>КЛИКОВ: <span id="clicks">0</span></span></label>
-      <div class="fun-row">
-        <button class="player-btn" id="btn-add" type="button">+ ОБЪЕКТ</button>
-        <button class="player-btn" id="btn-burst" type="button">РАЗБРОС</button>
-      </div>
-      <div class="fun-row">
-        <button class="player-btn" id="btn-magnet" type="button">МАГНИТ</button>
-        <button class="player-btn" id="btn-pet" type="button">ПОГЛАДИТЬ</button>
-      </div>
-      <button class="player-btn" id="btn-sound" type="button">ПИЩАЛКИ: ВЫКЛ</button>
-    </div>
-  </div>
-  <audio id="bg-audio" preload="metadata"></audio>
+  <audio id="bg-audio" preload="auto" autoplay></audio>
 </aside>
 
 <div class="wrap">
   <header class="hero">
     <h1>SIMPLE3D<br />VIEWER</h1>
     <div class="sub">ROADMAP // DEV BUILD</div>
-    <p class="desc">Приборная панель прогресса, задач, коммитов и матрицы приёмки A1–A20.</p>
+    <p class="desc">Тяни, крути колёсиком, гладь, лопай двойным кликом, включай магнит. Ниже — приборная панель.</p>
     <div class="pills" id="meta-pills"><span class="pill">ЗАГРУЗКА…</span></div>
     <div class="progress">
       <div class="progress__label"><span>ГОТОВНОСТЬ ПРОЕКТА</span><span class="progress__pct" id="progress-pct">0%</span></div>
       <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
     </div>
   </header>
+
+  <div class="console">
+    <div class="ctl">
+      <label>ГЛИТЧ <span id="glitch-val">0</span>px</label>
+      <input type="range" id="glitch" min="0" max="14" value="0" />
+    </div>
+    <div class="ctl">
+      <label>ОБЪЕКТОВ: <span class="counter" id="toy-count">0</span></label>
+      <div class="row">
+        <button class="btn" id="btn-add">+ ОБЪЕКТ</button>
+        <button class="btn btn--orange" id="btn-burst">РАЗБРОСАТЬ</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>РЕЖИМЫ</label>
+      <div class="row">
+        <button class="btn" id="btn-magnet">МАГНИТ</button>
+        <button class="btn" id="btn-pet">ПОГЛАДИТЬ ВСЁ</button>
+        <button class="btn btn--pink" id="btn-sound">ЗВУК: ВКЛ</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>КЛИКОВ ПО МИРУ</label>
+      <div class="counter" id="clicks">0</div>
+    </div>
+  </div>
 
   <div class="grid-3" id="roles-grid"></div>
 
@@ -452,16 +407,14 @@
 const STATUS_MAP={done:["ГОТОВО","b-done"],in_progress:["В РАБОТЕ","b-prog"],pending:["ОЖИДАЕТ","b-pend"],error:["ОТМЕНЕНА","b-err"]};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ═══ КОЛЛАЖНЫЙ ФОН (по требованию) ═════════════════════ */
-let bgBuilt=false;
-function ensureBackground(){
-  if(bgBuilt) return;
-  bgBuilt=true;
+/* ═══ КОЛЛАЖНЫЙ ФОН ═════════════════════════════════════ */
+(function buildBackground(){
   const bg=document.getElementById("bg");
   const W=innerWidth, H=Math.max(innerHeight,document.body.scrollHeight);
   const glyphs=["☠","👁","🖐","🐭","🦷","👽","🐯","💾","⚙","🩺","👄","🕷"];
   const plates=["FREE VST","ПОКА 47О","DLC","ЛУЧШЕ БРЯД ЛИ","#НЕ ОЖИДАЛИ","ПЛОТНЕНЬКА","БАЗУКИ & ЧИПСЫ","NEW DLC"];
 
+  // разные плитки: чекер, сетка, полосы, точки
   const kinds=["checker","grid","stripes","dots"];
   for(let i=0;i<14;i++){
     const d=document.createElement("div");
@@ -474,6 +427,7 @@ function ensureBackground(){
     d.style.opacity=(0.25+Math.random()*0.45).toFixed(2);
     bg.appendChild(d);
   }
+  // крупные пиксельные глифы
   for(let i=0;i<10;i++){
     const d=document.createElement("div");
     d.className="tile tile--glyph";
@@ -495,10 +449,10 @@ function ensureBackground(){
     d.style.transform=`rotate(${(Math.random()*14-7).toFixed(1)}deg)`;
     bg.appendChild(d);
   }
-}
+})();
 
-/* ═══ ЗВУК (выкл по дефолту) ════════════════════════════ */
-let soundOn=false, actx=null;
+/* ═══ ЗВУК ══════════════════════════════════════════════ */
+let soundOn=true, actx=null;
 function beep(freq=440,dur=0.05,type="square",vol=0.03){
   if(!soundOn) return;
   try{
@@ -642,43 +596,8 @@ function tick(){
     const s=(t.pet?1.25:1)*(t.type==="magnet"&&magnetOn?1.1:1);
     t.el.style.transform=`translate(${t.x}px,${t.y}px) rotate(${t.rot}deg) scale(${s})`;
   }
-  if(funOn) tickId=requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
 }
-
-let funOn=false, tickId=null;
-const funBtn=document.getElementById("btn-fun-mode");
-const funControls=document.getElementById("fun-controls");
-const adBtn=document.getElementById("btn-ad-mode");
-const adBox=document.getElementById("ad-side");
-
-funBtn.addEventListener("click",()=>{
-  funOn=!funOn;
-  document.body.classList.toggle("fun-on",funOn);
-  funControls.classList.toggle("open",funOn);
-  funBtn.classList.toggle("active",funOn);
-  funBtn.textContent="ФАН: "+(funOn?"ВКЛ":"ВЫКЛ");
-  if(funOn){
-    ensureBackground();
-    if(toys.length===0){ for(let i=0;i<14;i++) spawnToy(); }
-    if(!tickId) tickId=requestAnimationFrame(tick);
-  }else{
-    if(tickId){ cancelAnimationFrame(tickId); tickId=null; }
-    soundOn=false;
-    const sb=document.getElementById("btn-sound");
-    sb.classList.remove("active");
-    sb.textContent="ПИЩАЛКИ: ВЫКЛ";
-    document.documentElement.style.setProperty("--glitch","0px");
-    document.getElementById("glitch").value="0";
-    document.getElementById("glitch-val").textContent="0";
-  }
-});
-
-adBtn.addEventListener("click",()=>{
-  const open=!adBox.classList.contains("open");
-  adBox.classList.toggle("open",open);
-  adBtn.classList.toggle("active",open);
-  adBtn.textContent="БАННЕР: "+(open?"ВКЛ":"ВЫКЛ");
-});
 
 document.getElementById("btn-add").addEventListener("click",()=>{spawnToy(undefined,innerWidth/2,innerHeight/2);beep(520,0.05);});
 document.getElementById("btn-burst").addEventListener("click",()=>{
@@ -688,18 +607,21 @@ document.getElementById("btn-burst").addEventListener("click",()=>{
 document.getElementById("btn-pet").addEventListener("click",()=>{for(const t of toys)petToy(t);});
 document.getElementById("btn-magnet").addEventListener("click",e=>{
   magnetOn=!magnetOn;
-  e.currentTarget.classList.toggle("active",magnetOn);
+  e.currentTarget.classList.toggle("is-on",magnetOn);
   beep(magnetOn?880:220,0.08);
 });
 document.getElementById("btn-sound").addEventListener("click",e=>{
   soundOn=!soundOn;
-  e.currentTarget.classList.toggle("active",soundOn);
-  e.currentTarget.textContent="ПИЩАЛКИ: "+(soundOn?"ВКЛ":"ВЫКЛ");
+  e.currentTarget.classList.toggle("is-on",!soundOn);
+  e.currentTarget.textContent="ЗВУК: "+(soundOn?"ВКЛ":"ВЫКЛ");
 });
 document.getElementById("glitch").addEventListener("input",e=>{
   document.documentElement.style.setProperty("--glitch",e.target.value+"px");
   document.getElementById("glitch-val").textContent=e.target.value;
 });
+
+for(let i=0;i<18;i++) spawnToy();
+tick();
 
 /* ═══ ТИКЕРЫ ════════════════════════════════════════════ */
 function buildTickers(data){
@@ -1028,19 +950,8 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load().c
     loadTrack(r, true, true);
   }
 
-  const toggleBtn = document.getElementById("pl-toggle");
-  const hideBtn = document.getElementById("pl-hide");
-  toggleBtn.addEventListener("click", () => {
-    const isOpen = playerBox.classList.toggle("open");
-    toggleBtn.textContent = isOpen ? "🥚 ПАСХАЛКИ (ВКЛ)" : "🥚 ПАСХАЛКИ";
-  });
-  hideBtn.addEventListener("click", () => {
-    playerBox.classList.remove("open");
-    toggleBtn.textContent = "🥚 ПАСХАЛКИ";
-  });
-
   audio.volume = Number(volEl.value);
-  loadTrack(idx, false, false);
+  loadTrack(idx, true, false);
 
   playBtn.addEventListener("click", () => {
     if (audio.paused) {
