@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-14 22:23:46",
+  "updated_at": "2026-12-14 22:27:40",
   "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
   "lock_live": false,
   "lock_owner": "",
-  "dev_head": "194be8e",
+  "dev_head": "03b61b3",
   "main_head": "c978bcc",
   "tests_summary": "98/98 зелёные",
   "progress_pct": 70,
@@ -29,7 +29,7 @@
     {
       "icon": "🎨",
       "name": "ui_designer",
-      "status": "done",
+      "status": "pending",
       "focus": "OBJ I/O, SceneDocument, IKEA-UI, деплой jpackage",
       "done_items": [
         "ObjReader (BOM, CRLF, -1, ошибки со строкой) и ObjWriter",
@@ -45,7 +45,7 @@
     {
       "icon": "🖥",
       "name": "renderer_dev",
-      "status": "done",
+      "status": "pending",
       "focus": "Триангуляция, нормали, Framebuffer, Z-буфер, текстура, свет",
       "done_items": [
         "Triangle, TriangleMesh, Triangulator (fan + фикс обхода) — 16 тестов",
@@ -201,9 +201,39 @@
       "summary": "Implemented com.cgvsu.gui.TextureLoader (load(Path) and load(File) via ImageIO without JavaFX Toolkit dependency) and TextureLoaderTest using @TempDir (2x2 PNG corner sampling with v-flip, missing file, non-image file, null input). mvn test passes.",
       "branch": "feature/ui-texture-loader",
       "commit": "eb190a1cd711000e12e84248cf329929d659df11"
+    },
+    {
+      "id": 50,
+      "role": "ui_designer",
+      "phase": 3,
+      "status": "pending",
+      "summary": "Весомая задача (ответвись от origin/dev 03b61b3, например feature/ui-ikea-redesign):",
+      "branch": "",
+      "commit": ""
+    },
+    {
+      "id": 51,
+      "role": "renderer_dev",
+      "phase": 2,
+      "status": "pending",
+      "summary": "Задача для renderer_dev (фаза 2, ответвись от origin/dev 03b61b3, например feature/renderer-normals-cache-earclip):",
+      "branch": "",
+      "commit": ""
     }
   ],
   "recent_commits": [
+    {
+      "hash": "03b61b3",
+      "author": "vladi",
+      "date": "2026-12-14",
+      "message": "Merge remote-tracking branch 'origin/feature/ui-texture-loader' into dev"
+    },
+    {
+      "hash": "eb190a1",
+      "author": "etoAleshenka",
+      "date": "2026-12-10",
+      "message": "Add TextureLoader via ImageIO and JUnit 5 tests"
+    },
     {
       "hash": "194be8e",
       "author": "vladi",
@@ -251,18 +281,6 @@
       "author": "Ar1z0",
       "date": "2026-12-10",
       "message": "keep obj winding in triangulation and cover cube faces with tests"
-    },
-    {
-      "hash": "34e1f5c",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "Merge remote-tracking branch 'origin/feature/renderer-triangulation-alpha' into dev"
-    },
-    {
-      "hash": "8e371da",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "add fan triangulation for model polygons and tests"
     }
   ],
   "acceptance": [
