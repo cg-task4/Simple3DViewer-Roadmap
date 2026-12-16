@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-16 06:04:35",
+  "updated_at": "2026-12-16 06:08:37",
   "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
   "lock_live": false,
   "lock_owner": "",
-  "dev_head": "6367259",
+  "dev_head": "f49ab62",
   "main_head": "c978bcc",
   "tests_summary": "98/98 зелёные",
   "progress_pct": 80,
@@ -13,7 +13,7 @@
     {
       "icon": "🧮",
       "name": "math_dev",
-      "status": "pending",
+      "status": "done",
       "focus": "Математика, векторы-столбцы, Camera, трансформации",
       "done_items": [
         "com.cgvsu.math (Vector2f/3f/4f, Matrix3f/4f, Transform3f)",
@@ -251,13 +251,25 @@
       "id": 55,
       "role": "math_dev",
       "phase": 3,
-      "status": "pending",
-      "summary": "Небольшая задача для math_dev (фаза 3, ответвись от origin/dev 6367259, например feature/math-mvp-contract-tests):",
-      "branch": "",
-      "commit": ""
+      "status": "done",
+      "summary": "Добавлен интеграционный тест MvpPipelineTest.java: проверка полного цикла P*V*M (near/far/mid/behind-near clip-space и NDC), ортонормированности базиса lookAt (вкл. после orbit/pan/zoom) и согласованности Transform3f + Normals.normalMatrix при неравномерном масштабе (2, 0.5, 3) и поворотах (30, -45, 60). 126/126 тестов зелёные.",
+      "branch": "feature/math-mvp-contract-tests",
+      "commit": "eb46170063fc838ee47e1542a86e1f000e0e7e57"
     }
   ],
   "recent_commits": [
+    {
+      "hash": "f49ab62",
+      "author": "vladi",
+      "date": "2026-12-16",
+      "message": "Merge remote-tracking branch 'origin/feature/math-mvp-contract-tests' into dev"
+    },
+    {
+      "hash": "eb46170",
+      "author": "vladi",
+      "date": "2026-12-16",
+      "message": "add MVP pipeline and normal matrix integration tests"
+    },
     {
       "hash": "6367259",
       "author": "etoAleshenka",
@@ -305,18 +317,6 @@
       "author": "etoAleshenka",
       "date": "2026-12-10",
       "message": "Add TextureLoader via ImageIO and JUnit 5 tests"
-    },
-    {
-      "hash": "194be8e",
-      "author": "vladi",
-      "date": "2026-12-10",
-      "message": "Merge remote-tracking branch 'origin/feature/ui-styles-and-obj-tests' into dev"
-    },
-    {
-      "hash": "8dae801",
-      "author": "etoAleshenka",
-      "date": "2026-12-10",
-      "message": "Add minimalist floating UI CSS classes and ObjReader edge-case tests"
     }
   ],
   "acceptance": [
