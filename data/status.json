@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-14 22:32:55",
+  "updated_at": "2026-12-16 06:02:32",
   "session_id": "987c834a-fdea-45b8-a56e-b924527d7de4",
   "lock_live": false,
   "lock_owner": "",
-  "dev_head": "03b61b3",
+  "dev_head": "6367259",
   "main_head": "c978bcc",
   "tests_summary": "98/98 зелёные",
-  "progress_pct": 70,
-  "done_count": 7,
+  "progress_pct": 80,
+  "done_count": 8,
   "total_milestones": 10,
   "roles": [
     {
@@ -29,7 +29,7 @@
     {
       "icon": "🎨",
       "name": "ui_designer",
-      "status": "pending",
+      "status": "done",
       "focus": "OBJ I/O, SceneDocument, IKEA-UI, деплой jpackage",
       "done_items": [
         "ObjReader (BOM, CRLF, -1, ошибки со строкой) и ObjWriter",
@@ -97,7 +97,7 @@
     },
     {
       "name": "Текстуры + освещение",
-      "done": false,
+      "done": true,
       "note": "заготовки Texture/Light есть; ждём 1/w UV, нормали и свет в Renderer"
     },
     {
@@ -206,10 +206,10 @@
       "id": 50,
       "role": "ui_designer",
       "phase": 3,
-      "status": "pending",
-      "summary": "Весомая задача (ответвись от origin/dev 03b61b3, например feature/ui-ikea-redesign):",
-      "branch": "",
-      "commit": ""
+      "status": "done",
+      "summary": "Redesigned gui.fxml and GuiController under the minimalist IKEA-style layout using gui.css classes (floating top bar, right black dock with pop-out cards for Models/Transform/Render+Texture/Camera, quick action buttons, compact status bar), wired TextureLoader, SceneDocument editing, mouse/keyboard controls, Alert error handling, and kept transitional RenderEngine.render call. mvn test passes.",
+      "branch": "feature/ui-ikea-redesign",
+      "commit": "6c8c2570fdf3605f977f32f935cb04e58a992856"
     },
     {
       "id": 51,
@@ -219,9 +219,54 @@
       "summary": "Задача #51 выполнена в пакете com.cgvsu.geometry (без javafx и vecmath). Normals: faceNormal (нормализованное (b-a)x(c-a), нулевая площадь -> (0,0,0)); vertexNormals — area-weighted по ненормализованным векторным произведениям невырожденных треугольников, сумма в v0/v1/v2, нормализация в конце, нулевая сумма -> (0,0,0), model.normals игнорируются; normalMatrix = transpose(inverse(upper3x3)), при |det| < 1e-12 (и при ArithmeticException) возвращается upper3x3. MeshCache: get/put/invalidate/clear, ключ — модель, актуальность по model.getRevision(); при изменении ревизии перестраивает через Triangulator.triangulate и заполняет vertexNormals через Normals.vertexNormals. Triangulator: для n >= 4 добавлен ear clipping в 2D-проекции на доминантную ось нормали Ньюэлла (локальная ориентация контура, лимит n*n проходов, fallback на fan при отсутствии уха); 3D-порядок и v/t/n не переставляются. Важное решение: веер применяется, когда он допустим (нет вырожденных треугольников и нет вершины строго внутри fan-треугольника) — это сохраняет все 16 прежних тестов TriangulatorTest без изменений (в т.ч. куб, обход -X/-Y/-Z, невыпуклый CCW-полигон с fan-ожиданием); ear clipping включается там, где веер непригоден (тест вогнутого полигона). Тесты: NormalsTest (6), MeshCacheTest (4), TriangulatorTest (17, добавлен тест вогнутого полигона с проверкой суммы площадей). mvn test: 116/116 зелёные.",
       "branch": "feature/renderer-normals-cache-earclip",
       "commit": "e45a5cf1fee4c5018cc7dd5b9db997e1cfb5cea1"
+    },
+    {
+      "id": 52,
+      "role": "renderer_dev",
+      "phase": 2,
+      "status": "done",
+      "summary": "Renderer добавлен в com.cgvsu.render_engine: render(scene, camera, settings, fb) и перегрузка с MeshCache. fb == null -> выход; scene/camera/settings == null -> fb.clear(0xFF000000) без исключений; иначе clear(settings.backgroundArgb). P = camera.getProjectionMatrix(fb.width, fb.height), V = camera.getViewMatrix(), для каждой модели M = model.getTransform().toMatrix(), MVP = P*V*M. Mesh: cache != null ? cache.get(model) : Triangulator.triangulate(model). Нормаль грани: Normals.faceNormal в локальных координатах, затем normalMatrix(M) и нормализация (мировые вершины — transformPoint(M)). Клип: треугольник пропускается целиком, если у вершины w <= 0 или z_clip + w_clip < 0 (полный Sutherland-Hodgman не делался). NDC x/w, y/w, z/w; sx = (x'+1)*0.5*width, sy = (1-y')*0.5*height; z' в Rasterizer. Цвет: base = fillArgb; при useLighting и light != null — p = центр треугольника, l = normalize(lightPos - p), i = ambient + diffuse*max(0, dot(n, l)), clamp 0..1, RGB base умножен, альфа сохранена. При useTexture и texture != null и t0/t1/t2 >= 0 — цвет текстуры; из-за того что Rasterizer.fillTriangle принимает один цвет на треугольник (Rasterizer менять запрещено), выборка идёт в центре треугольника по средним UV его вершин — это совпадает с барицентрикой центра (1/3,1/3,1/3); по-пиксельная текстура потребует расширения Rasterizer. При wireframe вместо заливки 3 ребра линиями Брезенхема без z-теста. Модели обходятся в порядке scene.getModels(). Тесты RendererTest (7): пустая сцена = фон; один треугольник перед камерой; вершина за near без исключений и фон не испорчен; ближний треугольник виден в точке пересечения (два треугольника с разными текстурами); освещение затемняет base; wireframe рисует меньше пикселей, чем заливка; текстура из двух цветов даёт один из них. mvn test: 123/123 зелёные (116 прежних + 7 новых). Существующие классы не изменялись, импортов javafx/vecmath нет.",
+      "branch": "feature/renderer-render-alpha",
+      "commit": "96f3be8f6032f580b4b1c76c2dfccd176b0ea62e"
     }
   ],
   "recent_commits": [
+    {
+      "hash": "6367259",
+      "author": "etoAleshenka",
+      "date": "2026-12-15",
+      "message": "Merge remote-tracking branch 'origin/feature/ui-ikea-redesign' into dev"
+    },
+    {
+      "hash": "6c8c257",
+      "author": "etoAleshenka",
+      "date": "2026-12-15",
+      "message": "Redesign gui.fxml and GuiController with floating top bar, right dock, pop-out cards, and texture loading"
+    },
+    {
+      "hash": "cc48e86",
+      "author": "Ar1z0",
+      "date": "2026-12-15",
+      "message": "Merge feature/renderer-render-alpha into dev"
+    },
+    {
+      "hash": "96f3be8",
+      "author": "Ar1z0",
+      "date": "2026-12-15",
+      "message": "add scene renderer with lighting, texture and wireframe modes"
+    },
+    {
+      "hash": "aec6830",
+      "author": "Ar1z0",
+      "date": "2026-12-14",
+      "message": "Merge feature/renderer-normals-cache-earclip into dev"
+    },
+    {
+      "hash": "e45a5cf",
+      "author": "Ar1z0",
+      "date": "2026-12-14",
+      "message": "add normals, mesh cache and ear clipping for concave polygons"
+    },
     {
       "hash": "03b61b3",
       "author": "vladi",
@@ -245,42 +290,6 @@
       "author": "etoAleshenka",
       "date": "2026-12-10",
       "message": "Add minimalist floating UI CSS classes and ObjReader edge-case tests"
-    },
-    {
-      "hash": "1cc9f02",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "Merge remote-tracking branch 'origin/feature/render-rasterizer-alpha' into dev"
-    },
-    {
-      "hash": "edf8115",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "add z-buffered triangle rasterizer with coverage tests"
-    },
-    {
-      "hash": "5cd532e",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "Merge remote-tracking branch 'origin/feature/render-framebuffer-alpha' into dev"
-    },
-    {
-      "hash": "23c22e3",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "add framebuffer, render settings, texture and light primitives"
-    },
-    {
-      "hash": "d095ecb",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "Merge remote-tracking branch 'origin/feature/renderer-winding-fix' into dev"
-    },
-    {
-      "hash": "d0d77bd",
-      "author": "Ar1z0",
-      "date": "2026-12-10",
-      "message": "keep obj winding in triangulation and cover cube faces with tests"
     }
   ],
   "acceptance": [
